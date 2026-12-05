@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+.DS_Store

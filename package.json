@@ -1,0 +1,24 @@
+{
+  "name": "selkirk-fairmont-christmas-2026",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Selkirk Fairmont Christmas 2026 — 60-Second Continental Breakfast Survey & Grocery Planner (Thu Dec 24 – Sun Dec 27, 2026)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "securityAudit": {
+    "disallowedBundleStrings": [
+      "5114 Wilder",
+      "Door Code:",
+      "AIzaSy"
+    ]
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}
