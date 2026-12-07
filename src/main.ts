@@ -139,6 +139,41 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+function buildSnowfallLayer(): HTMLElement {
+  const layer = el('div', 'snowfall-layer');
+  layer.setAttribute('aria-hidden', 'true');
+  const glyphs = ['❄', '❅', '❆', '•'];
+  const count = 28;
+  for (let i = 0; i < count; i++) {
+    const flake = el('span', 'snowflake', glyphs[i % glyphs.length]);
+    const leftPct = ((i * 37 + 11) % 98) + 1;
+    const sizePx = i % 4 === 3 ? 11 : 12 + ((i * 5) % 11);
+    const durSec = 10 + ((i * 3.7) % 12);
+    const delaySec = -((i * 1.9) % 18);
+    const driftPx = ((i % 2 === 0 ? 1 : -1) * (16 + ((i * 7) % 28)));
+    const opacity = 0.34 + ((i * 13) % 40) / 100;
+
+    flake.style.left = `${leftPct}%`;
+    flake.style.fontSize = `${sizePx}px`;
+    flake.style.setProperty('--snow-dur', `${durSec.toFixed(1)}s`);
+    flake.style.setProperty('--snow-delay', `${delaySec.toFixed(1)}s`);
+    flake.style.setProperty('--snow-drift', `${driftPx}px`);
+    flake.style.setProperty('--snow-opacity', opacity.toFixed(2));
+    layer.appendChild(flake);
+  }
+  return layer;
+}
+
+function preloadReactionAssets(): void {
+  const urls: string[] = [];
+  ALL_MEMBERS.forEach((m) => urls.push(m.happyImageSrc));
+  HOUSEHOLDS.forEach((h) => urls.push(h.kissImageSrc));
+  urls.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+  });
+}
+
 function mountApp(): void {
   const root = document.getElementById('app');
   if (!root) return;
@@ -149,26 +184,32 @@ function mountApp(): void {
   let validationMsg = '';
   let isSubmitting = false;
 
+  // Gentle falling snowflakes backdrop
+  root.appendChild(buildSnowfallLayer());
+
+  // Preload happy & couple-kiss images so reactions swap with zero flicker
+  preloadReactionAssets();
+
   const shell = el('main', 'page-shell');
 
-  // --- HERO HEADER ---
+  // --- HERO HEADER: WINTER WONDERLAND WAKE-UP ---
   const hero = el('header', 'hero-card');
   const heroTop = el('div', 'hero-top');
-  const crestImg = el('img', 'hero-crest');
-  crestImg.src = './assets/sonnyside-crest.png';
-  crestImg.alt = 'Sonnyside Alpine Club Crest';
-  heroTop.appendChild(crestImg);
+  const emblemImg = el('img', 'hero-crest');
+  emblemImg.src = './assets/winter-wakeup-emblem.png';
+  emblemImg.alt = 'Winter Wonderland Wake-Up snowy sunrise and steaming holiday mug emblem';
+  heroTop.appendChild(emblemImg);
 
   const heroText = el('div', 'hero-text');
   heroText.appendChild(
     el('span', 'eyebrow-badge', 'Selkirk Fairmont Christmas · Thu Dec 24 – Sun Dec 27, 2026')
   );
-  heroText.appendChild(el('h1', 'hero-title', 'Continental Breakfast Club'));
+  heroText.appendChild(el('h1', 'hero-title', 'Winter Wonderland Wake-Up'));
   heroText.appendChild(
     el(
       'p',
       'hero-subtitle',
-      '6:00–9:00 AM zero-cook, set-up-the-night-before mornings at the Airbnb — saving fresh warm baking for the 9:00 AM Huddle & Treat! Tap who you’re answering for, rank your favorite stations, and tell us what you’d genuinely eat (or happily skip).'
+      'How would you love to start your day? Markus wants to make sure we’re putting our best foot forward when we wake up together — share your morning picks below, and he’ll do his best to keep things smooth as silk!'
     )
   );
   heroTop.appendChild(heroText);
@@ -176,7 +217,7 @@ function mountApp(): void {
 
   const infoStrip = el('div', 'hero-info-strip');
   infoStrip.append(
-    el('span', 'info-pill', '⛳ 6–9 AM Pre-Made & Grab-and-Go'),
+    el('span', 'info-pill', '☕ 6–9 AM Pre-Made & Grab-and-Go'),
     el('span', 'info-pill', '🌾 Dedicated Gluten-Free Zone'),
     el('span', 'info-pill', '🥐 Warm Huddle Treats @ 9 AM')
   );
@@ -226,16 +267,16 @@ function mountApp(): void {
   form.noValidate = true;
 
   // =========================================================================
-  // STEP 1: VISUAL HOUSEHOLD + INDIVIDUAL MULTI-SELECT PICKER (ZERO TYPING!)
+  // STEP 1: VISUAL MORNING PAJAMA MULTI-SELECT + REACTIONS + PARENTS KISSING!
   // =========================================================================
   const step1 = el('section', 'survey-section');
   step1.appendChild(el('span', 'step-kicker', 'Step 1 of 5'));
-  step1.appendChild(el('h2', 'section-title', 'Who are you answering for?'));
+  step1.appendChild(el('h2', 'section-title', 'Who’s waking up with us?'));
   step1.appendChild(
     el(
       'p',
       'section-sub',
-      'Tap as many faces as you’re answering for — pick just yourself, a couple people, or hit "Select Whole Crew" on your household. Zero typing needed!'
+      'Tap as many sleepy pajama faces as you’re answering for — pick just yourself, a couple people, or tap "Select Whole Crew" on your household. Zero typing needed!'
     )
   );
 
@@ -253,9 +294,13 @@ function mountApp(): void {
   step1.appendChild(selectionSummaryRow);
 
   const householdGrid = el('div', 'household-grid');
-  const memberBtns = new Map<string, HTMLButtonElement>();
+  const memberRefs = new Map<
+    string,
+    { btn: HTMLButtonElement; img: HTMLImageElement; normalSrc: string; happySrc: string; name: string }
+  >();
   const householdAllBtns = new Map<string, HTMLButtonElement>();
   const householdCards = new Map<string, HTMLElement>();
+  const householdKissBoxes = new Map<string, HTMLElement>();
 
   function applyDefaultDietaryForMember(memberId: string): void {
     const member = ALL_MEMBERS.find((m) => m.id === memberId);
@@ -270,6 +315,12 @@ function mountApp(): void {
     if (changed) {
       syncChipGroup('dietary');
     }
+  }
+
+  function triggerPopReaction(btn: HTMLButtonElement): void {
+    btn.classList.remove('is-popping');
+    void btn.offsetWidth;
+    btn.classList.add('is-popping');
   }
 
   HOUSEHOLDS.forEach((household) => {
@@ -293,6 +344,8 @@ function mountApp(): void {
           if (!state.selectedMemberIds.includes(id)) {
             state.selectedMemberIds.push(id);
             applyDefaultDietaryForMember(id);
+            const ref = memberRefs.get(id);
+            if (ref) triggerPopReaction(ref.btn);
           }
         });
       }
@@ -306,10 +359,37 @@ function mountApp(): void {
     head.append(titleWrap, selectAllBtn);
     card.appendChild(head);
 
-    const membersGrid = el(
-      'div',
-      `member-grid ${household.members.length === 2 ? 'cols-2' : household.members.length === 3 ? 'cols-3' : 'cols-4'}`
+    // Mistletoe Morning Kiss Card (revealed whenever BOTH parents are selected!)
+    const kissBox = el('div', 'kiss-spotlight');
+    kissBox.hidden = true;
+
+    const kissImgWrap = el('div', 'kiss-img-wrap');
+    const kissImg = el('img', 'kiss-img');
+    kissImg.src = household.kissImageSrc;
+    kissImg.alt = household.kissAlt;
+    kissImgWrap.appendChild(kissImg);
+
+    const heartsOverlay = el('div', 'kiss-hearts');
+    heartsOverlay.setAttribute('aria-hidden', 'true');
+    heartsOverlay.append(
+      el('span', 'kiss-heart h1', '♥'),
+      el('span', 'kiss-heart h2', '♥'),
+      el('span', 'kiss-heart h3', '♥')
     );
+    kissImgWrap.appendChild(heartsOverlay);
+
+    const kissMeta = el('div', 'kiss-meta');
+    kissMeta.appendChild(el('span', 'kiss-kicker', '🎄 Under the Mistletoe'));
+    kissMeta.appendChild(el('strong', 'kiss-caption', household.kissCaption));
+    kissMeta.appendChild(
+      el('span', 'kiss-sub', 'Both parents checked in together — tap any portrait below to adjust.')
+    );
+
+    kissBox.append(kissImgWrap, kissMeta);
+    householdKissBoxes.set(household.id, kissBox);
+    card.appendChild(kissBox);
+
+    const membersGrid = el('div', 'member-grid');
 
     household.members.forEach((member) => {
       const btn = el('button', 'member-tile');
@@ -319,7 +399,7 @@ function mountApp(): void {
       const portraitFrame = el('div', 'member-portrait-frame');
       const img = el('img', 'member-portrait-img');
       img.src = member.imageSrc;
-      img.alt = `${member.name} in 1920s Christmas golf attire`;
+      img.alt = `${member.name} in cozy morning Christmas pajamas`;
       img.loading = 'eager';
       portraitFrame.appendChild(img);
 
@@ -342,6 +422,7 @@ function mountApp(): void {
         } else {
           state.selectedMemberIds.push(member.id);
           applyDefaultDietaryForMember(member.id);
+          triggerPopReaction(btn);
         }
         validationMsg = '';
         renderFeedback();
@@ -350,7 +431,13 @@ function mountApp(): void {
         updateProgressBar();
       });
 
-      memberBtns.set(member.id, btn);
+      memberRefs.set(member.id, {
+        btn,
+        img,
+        normalSrc: member.imageSrc,
+        happySrc: member.happyImageSrc,
+        name: member.name,
+      });
       membersGrid.appendChild(btn);
     });
 
@@ -360,18 +447,28 @@ function mountApp(): void {
 
   function syncMemberPickers(): void {
     const selectedSet = new Set(state.selectedMemberIds);
-    memberBtns.forEach((btn, id) => {
+    memberRefs.forEach((ref, id) => {
       const active = selectedSet.has(id);
-      btn.classList.toggle('is-selected', active);
-      btn.setAttribute('aria-pressed', String(active));
+      ref.btn.classList.toggle('is-selected', active);
+      ref.btn.setAttribute('aria-pressed', String(active));
+      const targetSrc = active ? ref.happySrc : ref.normalSrc;
+      if (ref.img.getAttribute('src') !== targetSrc) {
+        ref.img.src = targetSrc;
+      }
+      ref.img.alt = active
+        ? `${ref.name} cheering happily in Christmas pajamas`
+        : `${ref.name} in cozy morning Christmas pajamas`;
     });
 
     HOUSEHOLDS.forEach((h) => {
       const allBtn = householdAllBtns.get(h.id);
       const card = householdCards.get(h.id);
+      const kissBox = householdKissBoxes.get(h.id);
       const count = h.members.filter((m) => selectedSet.has(m.id)).length;
       const allSelected = count === h.members.length;
       const someSelected = count > 0;
+      const bothParentsSelected = h.parentIds.every((pid) => selectedSet.has(pid));
+
       if (allBtn) {
         allBtn.classList.toggle('is-all-selected', allSelected);
         allBtn.setAttribute('aria-pressed', String(allSelected));
@@ -381,12 +478,22 @@ function mountApp(): void {
       }
       if (card) {
         card.classList.toggle('has-selection', someSelected);
+        card.classList.toggle('has-kiss', bothParentsSelected);
+      }
+      if (kissBox) {
+        const wasHidden = kissBox.hidden;
+        kissBox.hidden = !bothParentsSelected;
+        if (bothParentsSelected && wasHidden) {
+          kissBox.classList.remove('is-revealing');
+          void kissBox.offsetWidth;
+          kissBox.classList.add('is-revealing');
+        }
       }
     });
 
     const chosen = getSelectedMembers();
     if (chosen.length === 0) {
-      selectionSummaryText.textContent = 'No one selected yet — tap any portrait below!';
+      selectionSummaryText.textContent = 'No one selected yet — tap any pajama portrait below!';
       clearSelectionBtn.hidden = true;
     } else {
       selectionSummaryText.textContent = `Selected (${chosen.length}): ${chosen
@@ -442,7 +549,7 @@ function mountApp(): void {
   // =========================================================================
   const step2 = el('section', 'survey-section');
   step2.appendChild(el('span', 'step-kicker', 'Step 2 of 5'));
-  step2.appendChild(el('h2', 'section-title', 'Rank the continental stations'));
+  step2.appendChild(el('h2', 'section-title', 'Rank your favorite morning stations'));
   step2.appendChild(
     el(
       'p',
@@ -843,7 +950,7 @@ function mountApp(): void {
     el(
       'p',
       'footer-copy',
-      'Selkirk Fairmont Christmas 2026 · Continental Breakfast Club hosted by Markus & Tricia (Thu Dec 24 – Sun Dec 27 · 6–9 AM)'
+      'Winter Wonderland Wake-Up · Selkirk Fairmont Christmas 2026 · Hosted by Markus & Tricia (Thu Dec 24 – Sun Dec 27 · 6–9 AM)'
     )
   );
   shell.appendChild(footer);

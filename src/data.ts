@@ -6,6 +6,7 @@ export interface FamilyMember {
   tag?: string;
   householdId: HouseholdId;
   imageSrc: string;
+  happyImageSrc: string;
   defaultDietary?: string[];
 }
 
@@ -14,6 +15,10 @@ export interface HouseholdGroup {
   label: string;
   badge: string;
   selectAllLabel: string;
+  parentIds: [string, string];
+  kissImageSrc: string;
+  kissAlt: string;
+  kissCaption: string;
   members: FamilyMember[];
 }
 
@@ -55,20 +60,26 @@ export const HOUSEHOLDS: HouseholdGroup[] = [
     label: 'Dave & Brenda',
     badge: '2 blocks away · joining mornings',
     selectAllLabel: 'Select Both',
+    parentIds: ['dave', 'brenda'],
+    kissImageSrc: './assets/kiss-dave-brenda.jpg',
+    kissAlt: 'Dave in his green bathrobe giving Brenda a sweet Christmas morning kiss under the mistletoe',
+    kissCaption: 'Grandpa & Grandma morning smooch under the mistletoe!',
     members: [
       {
         id: 'dave',
         name: 'Dave',
-        tag: 'Grandpa · Co-Champ',
+        tag: 'Grandpa',
         householdId: 'dave_brenda',
-        imageSrc: './assets/golf-dave.jpg',
+        imageSrc: './assets/pj-dave.jpg',
+        happyImageSrc: './assets/pj-dave-happy.jpg',
       },
       {
         id: 'brenda',
         name: 'Brenda',
         tag: 'Grandma',
         householdId: 'dave_brenda',
-        imageSrc: './assets/golf-brenda.jpg',
+        imageSrc: './assets/pj-brenda.jpg',
+        happyImageSrc: './assets/pj-brenda-happy.jpg',
       },
     ],
   },
@@ -77,33 +88,40 @@ export const HOUSEHOLDS: HouseholdGroup[] = [
     label: "Rachel & Gerry's Crew",
     badge: 'Airbnb · Thu & Sat Huddle Treats',
     selectAllLabel: 'Select Whole Crew',
+    parentIds: ['rachel', 'gerry'],
+    kissImageSrc: './assets/kiss-rachel-gerry.jpg',
+    kissAlt: 'Gerry in tartan pajamas giving laughing Rachel a sweet Christmas morning kiss under the mistletoe',
+    kissCaption: 'Morning mistletoe smooch unlocked!',
     members: [
       {
         id: 'rachel',
         name: 'Rachel',
-        tag: 'Co-Champ',
         householdId: 'rachel_gerry',
-        imageSrc: './assets/golf-rachel.jpg',
+        imageSrc: './assets/pj-rachel.jpg',
+        happyImageSrc: './assets/pj-rachel-happy.jpg',
       },
       {
         id: 'gerry',
         name: 'Gerry',
         householdId: 'rachel_gerry',
-        imageSrc: './assets/golf-gerry.jpg',
+        imageSrc: './assets/pj-gerry.jpg',
+        happyImageSrc: './assets/pj-gerry-happy.jpg',
       },
       {
         id: 'wesley',
         name: 'Wesley',
         tag: 'Age 8',
         householdId: 'rachel_gerry',
-        imageSrc: './assets/golf-wesley.jpg',
+        imageSrc: './assets/pj-wesley.jpg',
+        happyImageSrc: './assets/pj-wesley-happy.jpg',
       },
       {
         id: 'paige',
         name: 'Paige',
         tag: 'Age 6',
         householdId: 'rachel_gerry',
-        imageSrc: './assets/golf-paige.jpg',
+        imageSrc: './assets/pj-paige.jpg',
+        happyImageSrc: './assets/pj-paige-happy.jpg',
       },
     ],
   },
@@ -112,27 +130,34 @@ export const HOUSEHOLDS: HouseholdGroup[] = [
     label: "Roxy & Neil's Crew",
     badge: 'Airbnb · Dedicated GF Zone',
     selectAllLabel: 'Select Whole Crew',
+    parentIds: ['roxy', 'neil'],
+    kissImageSrc: './assets/kiss-roxy-neil.jpg',
+    kissAlt: 'Neil in his buffalo-plaid onesie giving laughing Roxy a sweet Christmas morning kiss under the mistletoe',
+    kissCaption: 'Cozy pajama morning smooch unlocked!',
     members: [
       {
         id: 'roxy',
         name: 'Roxy',
         tag: 'GF Zone Ready',
         householdId: 'roxy_neil',
-        imageSrc: './assets/golf-roxy.jpg',
+        imageSrc: './assets/pj-roxy.jpg',
+        happyImageSrc: './assets/pj-roxy-happy.jpg',
         defaultDietary: ['Gluten-Free (Celiac-Safe / Separate Toaster Zone)'],
       },
       {
         id: 'neil',
         name: 'Neil',
         householdId: 'roxy_neil',
-        imageSrc: './assets/golf-neil.jpg',
+        imageSrc: './assets/pj-neil.jpg',
+        happyImageSrc: './assets/pj-neil-happy.jpg',
       },
       {
         id: 'lily',
         name: 'Lily',
         tag: 'Age 1',
         householdId: 'roxy_neil',
-        imageSrc: './assets/golf-lily.jpg',
+        imageSrc: './assets/pj-lily.jpg',
+        happyImageSrc: './assets/pj-lily-happy.jpg',
         defaultDietary: ['Toddler-Safe Soft Finger Foods (Barclay & Lily)'],
       },
     ],
@@ -140,27 +165,34 @@ export const HOUSEHOLDS: HouseholdGroup[] = [
   {
     id: 'markus_tricia',
     label: "Markus & Tricia's Crew",
-    badge: 'Airbnb · Continental Hosts',
+    badge: 'Airbnb · Breakfast Hosts',
     selectAllLabel: 'Select Whole Crew',
+    parentIds: ['markus', 'tricia'],
+    kissImageSrc: './assets/kiss-markus-tricia.jpg',
+    kissAlt: 'Markus in Fair Isle pajamas giving smiling Tricia a sweet Christmas morning kiss under the mistletoe',
+    kissCaption: 'Morning coffee & mistletoe smooch!',
     members: [
       {
         id: 'markus',
         name: 'Markus',
         householdId: 'markus_tricia',
-        imageSrc: './assets/golf-markus.jpg',
+        imageSrc: './assets/pj-markus.jpg',
+        happyImageSrc: './assets/pj-markus-happy.jpg',
       },
       {
         id: 'tricia',
         name: 'Tricia',
         householdId: 'markus_tricia',
-        imageSrc: './assets/golf-tricia.jpg',
+        imageSrc: './assets/pj-tricia.jpg',
+        happyImageSrc: './assets/pj-tricia-happy.jpg',
       },
       {
         id: 'barclay',
         name: 'Barclay',
         tag: 'Age 1.5',
         householdId: 'markus_tricia',
-        imageSrc: './assets/golf-barclay.jpg',
+        imageSrc: './assets/pj-barclay.jpg',
+        happyImageSrc: './assets/pj-barclay-happy.jpg',
         defaultDietary: ['Toddler-Safe Soft Finger Foods (Barclay & Lily)'],
       },
     ],
