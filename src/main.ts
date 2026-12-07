@@ -300,7 +300,7 @@ function mountApp(): void {
   >();
   const householdAllBtns = new Map<string, HTMLButtonElement>();
   const householdCards = new Map<string, HTMLElement>();
-  const householdKissBoxes = new Map<string, HTMLElement>();
+  const householdKissBtns = new Map<string, HTMLButtonElement>();
 
   function applyDefaultDietaryForMember(memberId: string): void {
     const member = ALL_MEMBERS.find((m) => m.id === memberId);
@@ -359,15 +359,28 @@ function mountApp(): void {
     head.append(titleWrap, selectAllBtn);
     card.appendChild(head);
 
-    // Mistletoe Morning Kiss Card (revealed whenever BOTH parents are selected!)
-    const kissBox = el('div', 'kiss-spotlight');
-    kissBox.hidden = true;
+    const membersGrid = el('div', 'member-grid');
 
-    const kissImgWrap = el('div', 'kiss-img-wrap');
-    const kissImg = el('img', 'kiss-img');
+    // Combined 2-column Mistletoe Kiss Tile (replaces BOTH parent tiles in-place when both are selected!)
+    const [p1Id, p2Id] = household.parentIds;
+    const p1 = household.members.find((m) => m.id === p1Id);
+    const p2 = household.members.find((m) => m.id === p2Id);
+    const coupleLabel = p1 && p2 ? `${p1.name} & ${p2.name}` : household.label;
+
+    const kissTile = el('button', 'member-tile couple-kiss-tile is-selected');
+    kissTile.type = 'button';
+    kissTile.hidden = true;
+    kissTile.setAttribute('aria-pressed', 'true');
+    kissTile.setAttribute(
+      'aria-label',
+      `${coupleLabel} selected together under the mistletoe. Tap to deselect both parents.`
+    );
+
+    const kissFrame = el('div', 'member-portrait-frame couple-kiss-frame');
+    const kissImg = el('img', 'member-portrait-img couple-kiss-img');
     kissImg.src = household.kissImageSrc;
     kissImg.alt = household.kissAlt;
-    kissImgWrap.appendChild(kissImg);
+    kissFrame.appendChild(kissImg);
 
     const heartsOverlay = el('div', 'kiss-hearts');
     heartsOverlay.setAttribute('aria-hidden', 'true');
@@ -376,20 +389,30 @@ function mountApp(): void {
       el('span', 'kiss-heart h2', '♥'),
       el('span', 'kiss-heart h3', '♥')
     );
-    kissImgWrap.appendChild(heartsOverlay);
+    kissFrame.appendChild(heartsOverlay);
 
-    const kissMeta = el('div', 'kiss-meta');
-    kissMeta.appendChild(el('span', 'kiss-kicker', '🎄 Under the Mistletoe'));
-    kissMeta.appendChild(el('strong', 'kiss-caption', household.kissCaption));
-    kissMeta.appendChild(
-      el('span', 'kiss-sub', 'Both parents checked in together — tap any portrait below to adjust.')
-    );
+    const kissCheckBadge = el('span', 'member-check-badge', '✓');
+    kissCheckBadge.setAttribute('aria-hidden', 'true');
+    kissFrame.appendChild(kissCheckBadge);
 
-    kissBox.append(kissImgWrap, kissMeta);
-    householdKissBoxes.set(household.id, kissBox);
-    card.appendChild(kissBox);
+    const kissNameBlock = el('div', 'member-name-block');
+    kissNameBlock.appendChild(el('span', 'member-name', `${coupleLabel} ♥`));
+    kissNameBlock.appendChild(el('span', 'member-tag', 'Under the Mistletoe · Tap to unselect'));
 
-    const membersGrid = el('div', 'member-grid');
+    kissTile.append(kissFrame, kissNameBlock);
+    kissTile.addEventListener('click', () => {
+      state.selectedMemberIds = state.selectedMemberIds.filter(
+        (id) => id !== p1Id && id !== p2Id
+      );
+      validationMsg = '';
+      renderFeedback();
+      syncMemberPickers();
+      saveState(state);
+      updateProgressBar();
+    });
+
+    householdKissBtns.set(household.id, kissTile);
+    membersGrid.appendChild(kissTile);
 
     household.members.forEach((member) => {
       const btn = el('button', 'member-tile');
@@ -447,27 +470,20 @@ function mountApp(): void {
 
   function syncMemberPickers(): void {
     const selectedSet = new Set(state.selectedMemberIds);
-    memberRefs.forEach((ref, id) => {
-      const active = selectedSet.has(id);
-      ref.btn.classList.toggle('is-selected', active);
-      ref.btn.setAttribute('aria-pressed', String(active));
-      const targetSrc = active ? ref.happySrc : ref.normalSrc;
-      if (ref.img.getAttribute('src') !== targetSrc) {
-        ref.img.src = targetSrc;
-      }
-      ref.img.alt = active
-        ? `${ref.name} cheering happily in Christmas pajamas`
-        : `${ref.name} in cozy morning Christmas pajamas`;
-    });
+    const mergedParentIds = new Set<string>();
 
     HOUSEHOLDS.forEach((h) => {
       const allBtn = householdAllBtns.get(h.id);
       const card = householdCards.get(h.id);
-      const kissBox = householdKissBoxes.get(h.id);
+      const kissBtn = householdKissBtns.get(h.id);
       const count = h.members.filter((m) => selectedSet.has(m.id)).length;
       const allSelected = count === h.members.length;
       const someSelected = count > 0;
       const bothParentsSelected = h.parentIds.every((pid) => selectedSet.has(pid));
+
+      if (bothParentsSelected) {
+        h.parentIds.forEach((pid) => mergedParentIds.add(pid));
+      }
 
       if (allBtn) {
         allBtn.classList.toggle('is-all-selected', allSelected);
@@ -480,15 +496,28 @@ function mountApp(): void {
         card.classList.toggle('has-selection', someSelected);
         card.classList.toggle('has-kiss', bothParentsSelected);
       }
-      if (kissBox) {
-        const wasHidden = kissBox.hidden;
-        kissBox.hidden = !bothParentsSelected;
+      if (kissBtn) {
+        const wasHidden = kissBtn.hidden;
+        kissBtn.hidden = !bothParentsSelected;
         if (bothParentsSelected && wasHidden) {
-          kissBox.classList.remove('is-revealing');
-          void kissBox.offsetWidth;
-          kissBox.classList.add('is-revealing');
+          triggerPopReaction(kissBtn);
         }
       }
+    });
+
+    memberRefs.forEach((ref, id) => {
+      const active = selectedSet.has(id);
+      const isMerged = mergedParentIds.has(id);
+      ref.btn.hidden = isMerged;
+      ref.btn.classList.toggle('is-selected', active);
+      ref.btn.setAttribute('aria-pressed', String(active));
+      const targetSrc = active ? ref.happySrc : ref.normalSrc;
+      if (ref.img.getAttribute('src') !== targetSrc) {
+        ref.img.src = targetSrc;
+      }
+      ref.img.alt = active
+        ? `${ref.name} cheering happily in Christmas pajamas`
+        : `${ref.name} in cozy morning Christmas pajamas`;
     });
 
     const chosen = getSelectedMembers();
