@@ -1,21 +1,20 @@
 export interface BreakfastSurveyPayload {
-  schemaVersion: 'v1';
+  schemaVersion: 'v2';
   submittedAtIso: string;
   submissionId: string;
-  householdId: string;
-  householdLabel: string;
-  respondentName: string;
+  households: string[];
+  selectedPeople: string[];
+  peopleCount: number;
   wakeVibe: string;
-  coffee: string[];
-  tea: string[];
+  stationRanking: string[];
+  rankCustomized: boolean;
+  wouldEatDrinks: string[];
+  wouldEatFood: string[];
+  hardPassItems: string[];
   milk: string[];
-  juice: string[];
-  fruit: string[];
-  yogurt: string[];
-  bakery: string[];
-  spreads: string[];
   dietary: string[];
-  notes: string;
+  realisticMorning: string;
+  skipsAndBrands: string;
 }
 
 const LAST_SUBMIT_KEY = 'xmas_fairmont_breakfast_last_submit_ts';
@@ -30,7 +29,7 @@ const DEFAULT_WEBHOOK_URL = '';
 /**
  * Strips control characters and guards against spreadsheet formula injection.
  */
-export function sanitizeInputText(raw: string, maxLen = 400): string {
+export function sanitizeInputText(raw: string, maxLen = 500): string {
   const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
   const safePrefix = /^[=+\-@]/.test(cleaned) ? `'${cleaned}` : cleaned;
   return safePrefix.slice(0, maxLen);
@@ -71,26 +70,34 @@ export function resolveWebhookUrl(): string {
 }
 
 export function formatChatSummary(payload: BreakfastSurveyPayload): string {
+  const who = payload.selectedPeople.join(', ');
   const lines: string[] = [
-    `Fairmont Continental Breakfast Picks — ${payload.householdLabel}${payload.respondentName ? ` (${payload.respondentName})` : ''}`,
+    `Fairmont Continental Breakfast Picks — ${who} (${payload.peopleCount} ${payload.peopleCount === 1 ? 'person' : 'people'})`,
     `Wake-up window: ${payload.wakeVibe || 'Not specified'}`,
   ];
+
+  if (payload.stationRanking.length > 0) {
+    const ranked = payload.stationRanking.map((s, idx) => `${idx + 1}. ${s}`).join(' -> ');
+    lines.push(`Station Rank${payload.rankCustomized ? '' : ' (default order)'}: ${ranked}`);
+  }
+
   const pushSection = (label: string, items: string[]) => {
     if (items.length > 0) {
       lines.push(`${label}: ${items.join(', ')}`);
     }
   };
-  pushSection('Coffee', payload.coffee);
-  pushSection('Tea', payload.tea);
-  pushSection('Milk/Cream', payload.milk);
-  pushSection('Juice', payload.juice);
-  pushSection('Fruit', payload.fruit);
-  pushSection('Yogurt/Grains', payload.yogurt);
-  pushSection('Bakery/Toast', payload.bakery);
-  pushSection('Spreads/Protein', payload.spreads);
-  pushSection('Dietary Flags', payload.dietary);
-  if (payload.notes) {
-    lines.push(`Notes: ${payload.notes}`);
+
+  pushSection('Would Eat — Drinks', payload.wouldEatDrinks);
+  pushSection('Would Eat — Food', payload.wouldEatFood);
+  pushSection('Zero Interest / Skip', payload.hardPassItems);
+  pushSection('Milk & Cream', payload.milk);
+  pushSection('Dietary / Kid Flags', payload.dietary);
+
+  if (payload.realisticMorning) {
+    lines.push(`Realistic 6-9 AM Morning: ${payload.realisticMorning}`);
+  }
+  if (payload.skipsAndBrands) {
+    lines.push(`Skips / Brands / Kid Notes: ${payload.skipsAndBrands}`);
   }
   return lines.join('\n');
 }
@@ -103,7 +110,7 @@ export async function postBreakfastSurvey(
     return {
       delivered: false,
       configured: false,
-      note: 'Google Sheet auto-sync is not linked yet. Your picks are ready below — tap "Copy Summary for Family Chat" to text them directly to Markus, or check back once Markus connects the live Sheet link!',
+      note: 'Google Sheet auto-sync is not linked yet. Your picks are ready below — tap "Copy Summary for Family Chat" to text them straight to Markus!',
     };
   }
 

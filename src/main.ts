@@ -1,11 +1,15 @@
 import './style.css';
 import {
   HOUSEHOLDS,
+  ALL_MEMBERS,
   WAKE_VIBES,
-  MORNING_MUG_GROUPS,
-  CONTINENTAL_GROUPS,
+  CONTINENTAL_STATIONS,
+  BROAD_MENU_ITEMS,
+  MILK_GROUP,
   DIETARY_GROUP,
+  type VoteChoice,
   type OptionGroup,
+  type BroadMenuItem,
 } from './data';
 import {
   sanitizeInputText,
@@ -16,86 +20,99 @@ import {
   type BreakfastSurveyPayload,
 } from './utils/submission';
 
-const STORAGE_KEY = 'selkirk_fairmont_breakfast_2026_v1';
+const STORAGE_KEY = 'selkirk_fairmont_breakfast_2026_v2';
 
 interface AppState {
-  householdId: string;
-  respondentName: string;
+  selectedMemberIds: string[];
   wakeVibe: string;
-  coffee: string[];
-  tea: string[];
+  stationOrder: string[];
+  rankCustomized: boolean;
+  votes: Record<string, VoteChoice>;
   milk: string[];
-  juice: string[];
-  fruit: string[];
-  yogurt: string[];
-  bakery: string[];
-  spreads: string[];
   dietary: string[];
-  notes: string;
+  realisticMorning: string;
+  skipsAndBrands: string;
   honeypot: string;
 }
 
-type MultiKey = OptionGroup['id'];
+const VALID_MEMBER_IDS = new Set(ALL_MEMBERS.map((m) => m.id));
+const DEFAULT_STATION_ORDER = CONTINENTAL_STATIONS.map((s) => s.id);
+const VALID_STATION_IDS = new Set(DEFAULT_STATION_ORDER);
+const VALID_MENU_IDS = new Set(BROAD_MENU_ITEMS.map((i) => i.id));
+const VALID_MILK = new Set(MILK_GROUP.options);
+const VALID_DIETARY = new Set(DIETARY_GROUP.options);
 
-const VALID_OPTION_MAP: Record<MultiKey, Set<string>> = {
-  coffee: new Set(MORNING_MUG_GROUPS[0].options),
-  tea: new Set(MORNING_MUG_GROUPS[1].options),
-  milk: new Set(MORNING_MUG_GROUPS[2].options),
-  juice: new Set(MORNING_MUG_GROUPS[3].options),
-  fruit: new Set(CONTINENTAL_GROUPS[0].options),
-  yogurt: new Set(CONTINENTAL_GROUPS[1].options),
-  bakery: new Set(CONTINENTAL_GROUPS[2].options),
-  spreads: new Set(CONTINENTAL_GROUPS[3].options),
-  dietary: new Set(DIETARY_GROUP.options),
-};
-
-function filterValid(arr: unknown, key: MultiKey): string[] {
-  if (!Array.isArray(arr)) return [];
-  const valid = VALID_OPTION_MAP[key];
-  return arr.filter((v): v is string => typeof v === 'string' && valid.has(v));
+function normalizeStationOrder(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [...DEFAULT_STATION_ORDER];
+  const seen = new Set<string>();
+  const clean: string[] = [];
+  raw.forEach((id) => {
+    if (typeof id === 'string' && VALID_STATION_IDS.has(id) && !seen.has(id)) {
+      seen.add(id);
+      clean.push(id);
+    }
+  });
+  DEFAULT_STATION_ORDER.forEach((id) => {
+    if (!seen.has(id)) clean.push(id);
+  });
+  return clean;
 }
 
 function loadState(): AppState {
   const empty: AppState = {
-    householdId: '',
-    respondentName: '',
+    selectedMemberIds: [],
     wakeVibe: '',
-    coffee: [],
-    tea: [],
+    stationOrder: [...DEFAULT_STATION_ORDER],
+    rankCustomized: false,
+    votes: {},
     milk: [],
-    juice: [],
-    fruit: [],
-    yogurt: [],
-    bakery: [],
-    spreads: [],
     dietary: [],
-    notes: '',
+    realisticMorning: '',
+    skipsAndBrands: '',
     honeypot: '',
   };
+
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return empty;
     const parsed = JSON.parse(raw) as Partial<AppState>;
-    const validHousehold = HOUSEHOLDS.some((h) => h.id === parsed.householdId)
-      ? (parsed.householdId as string)
-      : '';
-    const validWake = WAKE_VIBES.some((w) => w.id === parsed.wakeVibe)
+    const selectedMemberIds = Array.isArray(parsed.selectedMemberIds)
+      ? Array.from(
+          new Set(
+            parsed.selectedMemberIds.filter(
+              (id): id is string => typeof id === 'string' && VALID_MEMBER_IDS.has(id)
+            )
+          )
+        )
+      : [];
+    const wakeVibe = WAKE_VIBES.some((w) => w.id === parsed.wakeVibe)
       ? (parsed.wakeVibe as string)
       : '';
+    const votes: Record<string, VoteChoice> = {};
+    if (parsed.votes && typeof parsed.votes === 'object') {
+      Object.entries(parsed.votes).forEach(([k, v]) => {
+        if (VALID_MENU_IDS.has(k) && (v === 'yes' || v === 'no')) {
+          votes[k] = v;
+        }
+      });
+    }
+    const milk = Array.isArray(parsed.milk)
+      ? parsed.milk.filter((v): v is string => typeof v === 'string' && VALID_MILK.has(v))
+      : [];
+    const dietary = Array.isArray(parsed.dietary)
+      ? parsed.dietary.filter((v): v is string => typeof v === 'string' && VALID_DIETARY.has(v))
+      : [];
+
     return {
-      householdId: validHousehold,
-      respondentName: typeof parsed.respondentName === 'string' ? parsed.respondentName : '',
-      wakeVibe: validWake,
-      coffee: filterValid(parsed.coffee, 'coffee'),
-      tea: filterValid(parsed.tea, 'tea'),
-      milk: filterValid(parsed.milk, 'milk'),
-      juice: filterValid(parsed.juice, 'juice'),
-      fruit: filterValid(parsed.fruit, 'fruit'),
-      yogurt: filterValid(parsed.yogurt, 'yogurt'),
-      bakery: filterValid(parsed.bakery, 'bakery'),
-      spreads: filterValid(parsed.spreads, 'spreads'),
-      dietary: filterValid(parsed.dietary, 'dietary'),
-      notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+      selectedMemberIds,
+      wakeVibe,
+      stationOrder: normalizeStationOrder(parsed.stationOrder),
+      rankCustomized: Boolean(parsed.rankCustomized),
+      votes,
+      milk,
+      dietary,
+      realisticMorning: typeof parsed.realisticMorning === 'string' ? parsed.realisticMorning : '',
+      skipsAndBrands: typeof parsed.skipsAndBrands === 'string' ? parsed.skipsAndBrands : '',
       honeypot: '',
     };
   } catch {
@@ -122,19 +139,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function countSelections(state: AppState): number {
-  return (
-    state.coffee.length +
-    state.tea.length +
-    state.milk.length +
-    state.juice.length +
-    state.fruit.length +
-    state.yogurt.length +
-    state.bakery.length +
-    state.spreads.length
-  );
-}
-
 function mountApp(): void {
   const root = document.getElementById('app');
   if (!root) return;
@@ -159,127 +163,251 @@ function mountApp(): void {
   heroText.appendChild(
     el('span', 'eyebrow-badge', 'Selkirk Fairmont Christmas · Thu Dec 24 – Sun Dec 27, 2026')
   );
-  heroText.appendChild(el('h1', 'hero-title', 'Continental Breakfast Picks'));
+  heroText.appendChild(el('h1', 'hero-title', 'Continental Breakfast Club'));
   heroText.appendChild(
     el(
       'p',
       'hero-subtitle',
-      'Take 60 seconds to tap what your crew actually drinks and eats between 6:00 and 9:00 AM at the Airbnb. Warm treats (9–10 AM) are covered separately — this guides Markus & Tricia’s Cranbrook & Invermere grocery order!'
+      '6:00–9:00 AM zero-cook, set-up-the-night-before mornings at the Airbnb — saving fresh warm baking for the 9:00 AM Huddle & Treat! Tap who you’re answering for, rank your favorite stations, and tell us what you’d genuinely eat (or happily skip).'
     )
   );
   heroTop.appendChild(heroText);
   hero.appendChild(heroTop);
 
   const infoStrip = el('div', 'hero-info-strip');
-  const pill1 = el('span', 'info-pill', '☕ 6–9 AM Grab-and-Go Basics');
-  const pill2 = el('span', 'info-pill', '🌾 Dedicated Gluten-Free Zone');
-  const pill3 = el('span', 'info-pill', '🛒 Feeds the Grocery Order');
-  infoStrip.append(pill1, pill2, pill3);
+  infoStrip.append(
+    el('span', 'info-pill', '⛳ 6–9 AM Pre-Made & Grab-and-Go'),
+    el('span', 'info-pill', '🌾 Dedicated Gluten-Free Zone'),
+    el('span', 'info-pill', '🥐 Warm Huddle Treats @ 9 AM')
+  );
   hero.appendChild(infoStrip);
   shell.appendChild(hero);
 
-  // --- LIVE PROGRESS & SAVE PILL ---
+  // --- STICKY PROGRESS PILL ---
   const statusBar = el('div', 'sticky-progress');
   const progressText = el('span', 'progress-label');
   const savedBadge = el('span', 'saved-badge', 'Draft auto-saved ✓');
   statusBar.append(progressText, savedBadge);
   shell.appendChild(statusBar);
 
+  function getSelectedMembers() {
+    const idSet = new Set(state.selectedMemberIds);
+    return ALL_MEMBERS.filter((m) => idSet.has(m.id));
+  }
+
   function updateProgressBar(): void {
-    const picked = countSelections(state);
-    const household = HOUSEHOLDS.find((h) => h.id === state.householdId);
-    const who = household ? household.label : 'Pick your household below';
-    progressText.textContent = `${who} · ${picked} ${picked === 1 ? 'item' : 'items'} selected`;
+    const chosen = getSelectedMembers();
+    const yesCount = Object.values(state.votes).filter((v) => v === 'yes').length;
+    const noCount = Object.values(state.votes).filter((v) => v === 'no').length;
+
+    let whoText = 'Step 1: Tap who you’re answering for';
+    if (chosen.length === 1) {
+      whoText = `Answering for ${chosen[0].name}`;
+    } else if (chosen.length > 1 && chosen.length <= 3) {
+      whoText = `Answering for ${chosen.map((m) => m.name).join(', ')}`;
+    } else if (chosen.length > 3) {
+      whoText = `Answering for ${chosen.length} people (${chosen
+        .slice(0, 2)
+        .map((m) => m.name)
+        .join(', ')} +${chosen.length - 2})`;
+    }
+
+    const voteBits: string[] = [];
+    if (yesCount > 0) voteBits.push(`${yesCount} would eat`);
+    if (noCount > 0) voteBits.push(`${noCount} skip`);
+    if (state.rankCustomized) voteBits.push('ranked ✓');
+
+    progressText.textContent =
+      voteBits.length > 0 ? `${whoText} · ${voteBits.join(' · ')}` : whoText;
   }
 
   // --- FORM ---
   const form = el('form', 'survey-form');
   form.noValidate = true;
 
-  // STEP 1: HOUSEHOLD PICKER
+  // =========================================================================
+  // STEP 1: VISUAL HOUSEHOLD + INDIVIDUAL MULTI-SELECT PICKER (ZERO TYPING!)
+  // =========================================================================
   const step1 = el('section', 'survey-section');
-  step1.appendChild(el('span', 'step-kicker', 'Step 1 of 4'));
-  step1.appendChild(el('h2', 'section-title', 'Who’s checking in?'));
+  step1.appendChild(el('span', 'step-kicker', 'Step 1 of 5'));
+  step1.appendChild(el('h2', 'section-title', 'Who are you answering for?'));
   step1.appendChild(
     el(
       'p',
       'section-sub',
-      'Tap your household card (one per family works great, or submit individually if you prefer).'
+      'Tap as many faces as you’re answering for — pick just yourself, a couple people, or hit "Select Whole Crew" on your household. Zero typing needed!'
     )
   );
 
+  const selectionSummaryRow = el('div', 'selection-summary-row');
+  const selectionSummaryText = el('span', 'selection-summary-text');
+  const clearSelectionBtn = el('button', 'clear-selection-btn', 'Clear Picks');
+  clearSelectionBtn.type = 'button';
+  clearSelectionBtn.addEventListener('click', () => {
+    state.selectedMemberIds = [];
+    syncMemberPickers();
+    saveState(state);
+    updateProgressBar();
+  });
+  selectionSummaryRow.append(selectionSummaryText, clearSelectionBtn);
+  step1.appendChild(selectionSummaryRow);
+
   const householdGrid = el('div', 'household-grid');
-  const householdBtns = new Map<string, HTMLButtonElement>();
+  const memberBtns = new Map<string, HTMLButtonElement>();
+  const householdAllBtns = new Map<string, HTMLButtonElement>();
+  const householdCards = new Map<string, HTMLElement>();
 
-  HOUSEHOLDS.forEach((h) => {
-    const btn = el('button', 'household-card');
-    btn.type = 'button';
-    btn.setAttribute('aria-pressed', String(state.householdId === h.id));
+  function applyDefaultDietaryForMember(memberId: string): void {
+    const member = ALL_MEMBERS.find((m) => m.id === memberId);
+    if (!member?.defaultDietary) return;
+    let changed = false;
+    member.defaultDietary.forEach((flag) => {
+      if (!state.dietary.includes(flag)) {
+        state.dietary.push(flag);
+        changed = true;
+      }
+    });
+    if (changed) {
+      syncChipGroup('dietary');
+    }
+  }
 
-    const imgWrap = el('div', 'household-img-wrap');
-    const img = el('img', 'household-img');
-    img.src = h.imageSrc;
-    img.alt = `${h.label} family portrait`;
-    imgWrap.appendChild(img);
+  HOUSEHOLDS.forEach((household) => {
+    const card = el('div', 'household-group-card');
+    householdCards.set(household.id, card);
 
-    const meta = el('div', 'household-meta');
-    meta.appendChild(el('span', 'household-name', h.label));
-    meta.appendChild(el('span', 'household-members', h.members));
-    meta.appendChild(el('span', 'household-badge', h.badge));
+    const head = el('div', 'household-group-head');
+    const titleWrap = el('div', 'household-title-wrap');
+    titleWrap.appendChild(el('h3', 'household-group-title', household.label));
+    titleWrap.appendChild(el('span', 'household-group-badge', household.badge));
 
-    btn.append(imgWrap, meta);
-
-    btn.addEventListener('click', () => {
-      state.householdId = h.id;
-      if (h.defaultDietary) {
-        h.defaultDietary.forEach((flag) => {
-          if (!state.dietary.includes(flag)) {
-            state.dietary.push(flag);
+    const selectAllBtn = el('button', 'household-all-btn', household.selectAllLabel);
+    selectAllBtn.type = 'button';
+    selectAllBtn.addEventListener('click', () => {
+      const memberIds = household.members.map((m) => m.id);
+      const allSelected = memberIds.every((id) => state.selectedMemberIds.includes(id));
+      if (allSelected) {
+        state.selectedMemberIds = state.selectedMemberIds.filter((id) => !memberIds.includes(id));
+      } else {
+        memberIds.forEach((id) => {
+          if (!state.selectedMemberIds.includes(id)) {
+            state.selectedMemberIds.push(id);
+            applyDefaultDietaryForMember(id);
           }
         });
-        syncChipGroup('dietary');
       }
-      syncHouseholds();
-      saveState(state);
-      updateProgressBar();
       validationMsg = '';
       renderFeedback();
+      syncMemberPickers();
+      saveState(state);
+      updateProgressBar();
+    });
+    householdAllBtns.set(household.id, selectAllBtn);
+    head.append(titleWrap, selectAllBtn);
+    card.appendChild(head);
+
+    const membersGrid = el(
+      'div',
+      `member-grid ${household.members.length === 2 ? 'cols-2' : household.members.length === 3 ? 'cols-3' : 'cols-4'}`
+    );
+
+    household.members.forEach((member) => {
+      const btn = el('button', 'member-tile');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', 'false');
+
+      const portraitFrame = el('div', 'member-portrait-frame');
+      const img = el('img', 'member-portrait-img');
+      img.src = member.imageSrc;
+      img.alt = `${member.name} in 1920s Christmas golf attire`;
+      img.loading = 'eager';
+      portraitFrame.appendChild(img);
+
+      const checkBadge = el('span', 'member-check-badge', '✓');
+      checkBadge.setAttribute('aria-hidden', 'true');
+      portraitFrame.appendChild(checkBadge);
+
+      const nameBlock = el('div', 'member-name-block');
+      nameBlock.appendChild(el('span', 'member-name', member.name));
+      if (member.tag) {
+        nameBlock.appendChild(el('span', 'member-tag', member.tag));
+      }
+
+      btn.append(portraitFrame, nameBlock);
+
+      btn.addEventListener('click', () => {
+        const idx = state.selectedMemberIds.indexOf(member.id);
+        if (idx >= 0) {
+          state.selectedMemberIds.splice(idx, 1);
+        } else {
+          state.selectedMemberIds.push(member.id);
+          applyDefaultDietaryForMember(member.id);
+        }
+        validationMsg = '';
+        renderFeedback();
+        syncMemberPickers();
+        saveState(state);
+        updateProgressBar();
+      });
+
+      memberBtns.set(member.id, btn);
+      membersGrid.appendChild(btn);
     });
 
-    householdBtns.set(h.id, btn);
-    householdGrid.appendChild(btn);
+    card.appendChild(membersGrid);
+    householdGrid.appendChild(card);
   });
 
-  function syncHouseholds(): void {
-    householdBtns.forEach((btn, id) => {
-      const active = state.householdId === id;
+  function syncMemberPickers(): void {
+    const selectedSet = new Set(state.selectedMemberIds);
+    memberBtns.forEach((btn, id) => {
+      const active = selectedSet.has(id);
       btn.classList.toggle('is-selected', active);
       btn.setAttribute('aria-pressed', String(active));
     });
+
+    HOUSEHOLDS.forEach((h) => {
+      const allBtn = householdAllBtns.get(h.id);
+      const card = householdCards.get(h.id);
+      const count = h.members.filter((m) => selectedSet.has(m.id)).length;
+      const allSelected = count === h.members.length;
+      const someSelected = count > 0;
+      if (allBtn) {
+        allBtn.classList.toggle('is-all-selected', allSelected);
+        allBtn.setAttribute('aria-pressed', String(allSelected));
+        allBtn.textContent = allSelected
+          ? `✓ All ${h.members.length} Selected`
+          : `${h.selectAllLabel} (${h.members.length})`;
+      }
+      if (card) {
+        card.classList.toggle('has-selection', someSelected);
+      }
+    });
+
+    const chosen = getSelectedMembers();
+    if (chosen.length === 0) {
+      selectionSummaryText.textContent = 'No one selected yet — tap any portrait below!';
+      clearSelectionBtn.hidden = true;
+    } else {
+      selectionSummaryText.textContent = `Selected (${chosen.length}): ${chosen
+        .map((m) => m.name)
+        .join(', ')}`;
+      clearSelectionBtn.hidden = false;
+    }
   }
 
   step1.appendChild(householdGrid);
 
-  // Optional individual name + Wake-up window
-  const subRow = el('div', 'step1-extras');
-  const nameField = el('div', 'field-group');
-  const nameLabel = el('label', 'field-label', 'Optional: Your first name (if submitting separately)');
-  nameLabel.htmlFor = 'respondent-name';
-  const nameInput = el('input', 'text-input');
-  nameInput.id = 'respondent-name';
-  nameInput.type = 'text';
-  nameInput.maxLength = 60;
-  nameInput.placeholder = 'e.g. Brenda, Gerry, Roxy…';
-  nameInput.value = state.respondentName;
-  nameInput.addEventListener('input', () => {
-    state.respondentName = nameInput.value;
-    saveState(state);
-  });
-  nameField.append(nameLabel, nameInput);
-  subRow.appendChild(nameField);
-
+  // Wake-up window inside Step 1
+  const wakeWrap = el('div', 'step1-extras');
   const wakeField = el('div', 'field-group');
-  wakeField.appendChild(el('span', 'field-label', 'Usual morning wake-up vibe (helps us time the first coffee pot!)'));
+  wakeField.appendChild(
+    el(
+      'span',
+      'field-label',
+      'Usual morning wake-up vibe (helps us time the first coffee pot & fridge setup!)'
+    )
+  );
   const wakeGrid = el('div', 'wake-grid');
   const wakeBtns = new Map<string, HTMLButtonElement>();
   WAKE_VIBES.forEach((w) => {
@@ -288,13 +416,14 @@ function mountApp(): void {
     wb.appendChild(el('strong', 'wake-title', w.label));
     wb.appendChild(el('span', 'wake-window', w.window));
     wb.addEventListener('click', () => {
-      state.wakeVibe = w.id;
+      state.wakeVibe = state.wakeVibe === w.id ? '' : w.id;
       syncWake();
       saveState(state);
     });
     wakeBtns.set(w.id, wb);
     wakeGrid.appendChild(wb);
   });
+
   function syncWake(): void {
     wakeBtns.forEach((wb, id) => {
       const active = state.wakeVibe === id;
@@ -302,15 +431,255 @@ function mountApp(): void {
       wb.setAttribute('aria-pressed', String(active));
     });
   }
+
   wakeField.appendChild(wakeGrid);
-  subRow.appendChild(wakeField);
-  step1.appendChild(subRow);
+  wakeWrap.appendChild(wakeField);
+  step1.appendChild(wakeWrap);
   form.appendChild(step1);
 
-  // CHIP GROUP FACTORY
-  const chipRegistry = new Map<MultiKey, Map<string, HTMLButtonElement>>();
+  // =========================================================================
+  // STEP 2: INTERACTIVE STATION RANKER (FAVORITE -> LEAST FAVORITE)
+  // =========================================================================
+  const step2 = el('section', 'survey-section');
+  step2.appendChild(el('span', 'step-kicker', 'Step 2 of 5'));
+  step2.appendChild(el('h2', 'section-title', 'Rank the continental stations'));
+  step2.appendChild(
+    el(
+      'p',
+      'section-sub',
+      'Put your favorite 6–9 AM stations at the top (#1) and least favorite at the bottom (#6). Tap the ↑ ↓ arrows (super easy on phones!) or drag cards to reorder.'
+    )
+  );
 
-  function syncChipGroup(key: MultiKey): void {
+  const rankStatusStrip = el('div', 'rank-status-strip');
+  const rankStatusText = el('span', 'rank-status-text');
+  const resetRankBtn = el('button', 'rank-reset-btn', 'Reset Order');
+  resetRankBtn.type = 'button';
+  resetRankBtn.addEventListener('click', () => {
+    state.stationOrder = [...DEFAULT_STATION_ORDER];
+    state.rankCustomized = false;
+    renderRanker();
+    saveState(state);
+    updateProgressBar();
+  });
+  rankStatusStrip.append(rankStatusText, resetRankBtn);
+  step2.appendChild(rankStatusStrip);
+
+  const rankList = el('ol', 'rank-list');
+  rankList.setAttribute('aria-label', 'Continental breakfast station ranking');
+  step2.appendChild(rankList);
+
+  let dragSrcIndex: number | null = null;
+
+  function moveStation(fromIdx: number, toIdx: number): void {
+    if (toIdx < 0 || toIdx >= state.stationOrder.length || fromIdx === toIdx) return;
+    const next = [...state.stationOrder];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    state.stationOrder = next;
+    state.rankCustomized = true;
+    renderRanker();
+    saveState(state);
+    updateProgressBar();
+  }
+
+  function renderRanker(): void {
+    rankList.replaceChildren();
+    rankStatusText.textContent = state.rankCustomized
+      ? '✓ Custom ranking saved — #1 is your top pick!'
+      : 'Tip: Tap ↑ / ↓ arrows or drag rows to rank #1 Favorite to #6 Least Favorite';
+    resetRankBtn.hidden = !state.rankCustomized;
+
+    state.stationOrder.forEach((stationId, idx) => {
+      const station = CONTINENTAL_STATIONS.find((s) => s.id === stationId);
+      if (!station) return;
+
+      const li = el('li', `rank-card ${idx === 0 ? 'is-top-rank' : ''}`);
+      li.draggable = true;
+
+      li.addEventListener('dragstart', (ev) => {
+        dragSrcIndex = idx;
+        li.classList.add('is-dragging');
+        if (ev.dataTransfer) {
+          ev.dataTransfer.effectAllowed = 'move';
+          ev.dataTransfer.setData('text/plain', stationId);
+        }
+      });
+
+      li.addEventListener('dragend', () => {
+        dragSrcIndex = null;
+        li.classList.remove('is-dragging');
+        rankList.querySelectorAll('.is-drop-target').forEach((n) => n.classList.remove('is-drop-target'));
+      });
+
+      li.addEventListener('dragover', (ev) => {
+        ev.preventDefault();
+        if (dragSrcIndex !== null && dragSrcIndex !== idx) {
+          li.classList.add('is-drop-target');
+        }
+      });
+
+      li.addEventListener('dragleave', () => {
+        li.classList.remove('is-drop-target');
+      });
+
+      li.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        li.classList.remove('is-drop-target');
+        if (dragSrcIndex !== null && dragSrcIndex !== idx) {
+          moveStation(dragSrcIndex, idx);
+        }
+      });
+
+      const badge = el('div', 'rank-badge');
+      badge.appendChild(el('span', 'rank-num', `#${idx + 1}`));
+      if (idx === 0) {
+        badge.appendChild(el('span', 'rank-tag', 'Top Pick'));
+      } else if (idx === state.stationOrder.length - 1) {
+        badge.appendChild(el('span', 'rank-tag is-last', 'Lowest'));
+      }
+
+      const content = el('div', 'rank-content');
+      content.appendChild(el('strong', 'rank-title', station.title));
+      content.appendChild(el('p', 'rank-summary', station.summary));
+
+      const controls = el('div', 'rank-controls');
+      const upBtn = el('button', 'rank-move-btn', '↑');
+      upBtn.type = 'button';
+      upBtn.disabled = idx === 0;
+      upBtn.setAttribute('aria-label', `Move ${station.title} up`);
+      upBtn.addEventListener('click', () => moveStation(idx, idx - 1));
+
+      const downBtn = el('button', 'rank-move-btn', '↓');
+      downBtn.type = 'button';
+      downBtn.disabled = idx === state.stationOrder.length - 1;
+      downBtn.setAttribute('aria-label', `Move ${station.title} down`);
+      downBtn.addEventListener('click', () => moveStation(idx, idx + 1));
+
+      controls.append(upBtn, downBtn);
+      li.append(badge, content, controls);
+      rankList.appendChild(li);
+    });
+  }
+
+  form.appendChild(step2);
+
+  // =========================================================================
+  // STEP 3: BROAD 3-STATE MENU CHECK ("WOULD EAT" / NEUTRAL / "SKIP")
+  // =========================================================================
+  const step3 = el('section', 'survey-section');
+  step3.appendChild(el('span', 'step-kicker', 'Step 3 of 5'));
+  step3.appendChild(el('h2', 'section-title', 'Would Eat vs. Zero Interest'));
+  step3.appendChild(
+    el(
+      'p',
+      'section-sub',
+      'Tap "Would Eat" for things you’d realistically reach for, tap "Skip" for things you have zero interest in, or leave blank if you don’t mind either way. Zero waste, zero pressure!'
+    )
+  );
+
+  const voteBtnRegistry = new Map<
+    string,
+    { yesBtn: HTMLButtonElement; noBtn: HTMLButtonElement; row: HTMLElement }
+  >();
+
+  function syncVoteRow(itemId: string): void {
+    const entry = voteBtnRegistry.get(itemId);
+    if (!entry) return;
+    const current: VoteChoice = state.votes[itemId] || 'neutral';
+    entry.yesBtn.classList.toggle('is-active', current === 'yes');
+    entry.yesBtn.setAttribute('aria-pressed', String(current === 'yes'));
+    entry.noBtn.classList.toggle('is-active', current === 'no');
+    entry.noBtn.setAttribute('aria-pressed', String(current === 'no'));
+    entry.row.classList.toggle('is-yes', current === 'yes');
+    entry.row.classList.toggle('is-no', current === 'no');
+  }
+
+  function buildVoteGroup(title: string, subtitle: string, items: BroadMenuItem[]): HTMLElement {
+    const wrap = el('div', 'option-block');
+    const head = el('div', 'option-block-head');
+    head.appendChild(el('h3', 'option-group-title', title));
+    head.appendChild(el('p', 'option-group-sub', subtitle));
+    wrap.appendChild(head);
+
+    const list = el('div', 'vote-list');
+    items.forEach((item) => {
+      const row = el('div', 'vote-row');
+
+      const textCol = el('div', 'vote-text');
+      textCol.appendChild(el('strong', 'vote-label', item.label));
+      textCol.appendChild(el('span', 'vote-detail', item.detail));
+
+      const btnCol = el('div', 'vote-actions');
+      const yesBtn = el('button', 'vote-btn vote-yes', '✓ Would Eat');
+      yesBtn.type = 'button';
+      yesBtn.addEventListener('click', () => {
+        if (state.votes[item.id] === 'yes') {
+          delete state.votes[item.id];
+        } else {
+          state.votes[item.id] = 'yes';
+        }
+        syncVoteRow(item.id);
+        saveState(state);
+        updateProgressBar();
+      });
+
+      const noBtn = el('button', 'vote-btn vote-no', '✕ Skip');
+      noBtn.type = 'button';
+      noBtn.addEventListener('click', () => {
+        if (state.votes[item.id] === 'no') {
+          delete state.votes[item.id];
+        } else {
+          state.votes[item.id] = 'no';
+        }
+        syncVoteRow(item.id);
+        saveState(state);
+        updateProgressBar();
+      });
+
+      btnCol.append(yesBtn, noBtn);
+      row.append(textCol, btnCol);
+      list.appendChild(row);
+      voteBtnRegistry.set(item.id, { yesBtn, noBtn, row });
+    });
+
+    wrap.appendChild(list);
+    return wrap;
+  }
+
+  step3.appendChild(
+    buildVoteGroup(
+      'Morning Mugs & Festive Drinks',
+      'Coffee, Murchie’s tea, hot chocolate & zero-proof Christmas mimosas',
+      BROAD_MENU_ITEMS.filter((i) => i.group === 'drinks')
+    )
+  );
+  step3.appendChild(
+    buildVoteGroup(
+      'Zero-Cook Continental Eats',
+      'Prepped the night before or grab-and-go — no fresh morning baking (saving that for the 9 AM Huddle Treat!)',
+      BROAD_MENU_ITEMS.filter((i) => i.group === 'food')
+    )
+  );
+  form.appendChild(step3);
+
+  // =========================================================================
+  // STEP 4: MILK, CREAMERS & DIETARY QUICK-CHECK
+  // =========================================================================
+  const step4 = el('section', 'survey-section');
+  step4.appendChild(el('span', 'step-kicker', 'Step 4 of 5'));
+  step4.appendChild(el('h2', 'section-title', 'Milk, Cream & Dietary Quick-Check'));
+  step4.appendChild(
+    el(
+      'p',
+      'section-sub',
+      'Quick fridge checklist so coffee, tea, hot chocolate, cereal & GF/toddler stations are dialed in.'
+    )
+  );
+
+  const chipRegistry = new Map<OptionGroup['id'], Map<string, HTMLButtonElement>>();
+
+  function syncChipGroup(key: OptionGroup['id']): void {
     const map = chipRegistry.get(key);
     if (!map) return;
     const selectedSet = new Set(state[key]);
@@ -349,7 +718,6 @@ function mountApp(): void {
         }
         syncChipGroup(group.id);
         saveState(state);
-        updateProgressBar();
       });
 
       btnMap.set(optLabel, chip);
@@ -361,56 +729,65 @@ function mountApp(): void {
     return wrap;
   }
 
-  // STEP 2: MORNING MUG
-  const step2 = el('section', 'survey-section');
-  step2.appendChild(el('span', 'step-kicker', 'Step 2 of 4'));
-  step2.appendChild(el('h2', 'section-title', 'Morning Mug & Dairy'));
-  step2.appendChild(
-    el('p', 'section-sub', 'Tap everything you want stocked for coffee, tea, milk, creamers & juice.')
-  );
-  MORNING_MUG_GROUPS.forEach((g) => step2.appendChild(buildOptionBlock(g)));
-  form.appendChild(step2);
+  step4.appendChild(buildOptionBlock(MILK_GROUP));
+  step4.appendChild(buildOptionBlock(DIETARY_GROUP));
+  form.appendChild(step4);
 
-  // STEP 3: CONTINENTAL STAPLES
-  const step3 = el('section', 'survey-section');
-  step3.appendChild(el('span', 'step-kicker', 'Step 3 of 4'));
-  step3.appendChild(el('h2', 'section-title', 'Continental Breakfast Table'));
-  step3.appendChild(
+  // =========================================================================
+  // STEP 5: OPEN-ENDED REALISTIC MORNING + SUBMIT
+  // =========================================================================
+  const step5 = el('section', 'survey-section');
+  step5.appendChild(el('span', 'step-kicker', 'Step 5 of 5'));
+  step5.appendChild(el('h2', 'section-title', 'Your Realistic Morning (Open-Ended)'));
+  step5.appendChild(
     el(
       'p',
       'section-sub',
-      'Only tap what your crew will genuinely reach for — anything with 0 votes stays off the list so we avoid holiday food waste!'
+      'Don’t feel boxed in by the list above — tell us what you realistically want in the morning and anything you’d rather we skip completely.'
     )
   );
-  CONTINENTAL_GROUPS.forEach((g) => step3.appendChild(buildOptionBlock(g)));
-  form.appendChild(step3);
 
-  // STEP 4: DIETARY, KIDS & NOTES
-  const step4 = el('section', 'survey-section');
-  step4.appendChild(el('span', 'step-kicker', 'Step 4 of 4'));
-  step4.appendChild(el('h2', 'section-title', 'Dietary Notes & Specific Requests'));
-  step4.appendChild(buildOptionBlock(DIETARY_GROUP));
-
-  const notesGroup = el('div', 'field-group notes-field');
-  const notesLabel = el(
+  const realisticGroup = el('div', 'field-group');
+  const realisticLabel = el(
     'label',
     'field-label',
-    'Specific brands, coffee beans, kid favorites, or "please skip" notes'
+    'What do you realistically want to eat or drink between 6:00 and 9:00 AM?'
   );
-  notesLabel.htmlFor = 'breakfast-notes';
-  const notesInput = el('textarea', 'textarea-input');
-  notesInput.id = 'breakfast-notes';
-  notesInput.rows = 3;
-  notesInput.maxLength = 400;
-  notesInput.placeholder =
-    'e.g. "Wesley loves Cheerios + strawberries", "Oatley or Earth’s Own barista oat milk", "Medium-dark coffee roast", "No pulp OJ please!"';
-  notesInput.value = state.notes;
-  notesInput.addEventListener('input', () => {
-    state.notes = notesInput.value;
+  realisticLabel.htmlFor = 'realistic-morning';
+  const realisticInput = el('textarea', 'textarea-input');
+  realisticInput.id = 'realistic-morning';
+  realisticInput.rows = 3;
+  realisticInput.maxLength = 500;
+  realisticInput.placeholder =
+    'e.g. "Honestly just coffee with 10% cream and a bagel with cream cheese until the 9 AM treat!" or "Wesley wants cereal right away, Gerry loves hard-boiled eggs and fruit."';
+  realisticInput.value = state.realisticMorning;
+  realisticInput.addEventListener('input', () => {
+    state.realisticMorning = realisticInput.value;
     saveState(state);
   });
-  notesGroup.append(notesLabel, notesInput);
-  step4.appendChild(notesGroup);
+  realisticGroup.append(realisticLabel, realisticInput);
+  step5.appendChild(realisticGroup);
+
+  const skipsGroup = el('div', 'field-group notes-field');
+  const skipsLabel = el(
+    'label',
+    'field-label',
+    'Anything you have ZERO interest in eating, specific brands, or kid must-haves?'
+  );
+  skipsLabel.htmlFor = 'skips-brands';
+  const skipsInput = el('textarea', 'textarea-input');
+  skipsInput.id = 'skips-brands';
+  skipsInput.rows = 3;
+  skipsInput.maxLength = 500;
+  skipsInput.placeholder =
+    'e.g. "Hard pass on smoked salmon & porridge", "Earth’s Own barista oat milk", "No-pulp OJ please!", "Cheerios for the kids!"';
+  skipsInput.value = state.skipsAndBrands;
+  skipsInput.addEventListener('input', () => {
+    state.skipsAndBrands = skipsInput.value;
+    saveState(state);
+  });
+  skipsGroup.append(skipsLabel, skipsInput);
+  step5.appendChild(skipsGroup);
 
   // Anti-bot honeypot (visually hidden, off-tab-order)
   const trapWrap = el('div', 'hp-field');
@@ -425,11 +802,11 @@ function mountApp(): void {
     state.honeypot = trapInput.value;
   });
   trapWrap.appendChild(trapInput);
-  step4.appendChild(trapWrap);
+  step5.appendChild(trapWrap);
 
   // Submit controls & feedback container
   const submitWrap = el('div', 'submit-wrap');
-  const submitBtn = el('button', 'primary-submit-btn', 'Send Our Breakfast Picks');
+  const submitBtn = el('button', 'primary-submit-btn', 'Send Breakfast Picks');
   submitBtn.type = 'submit';
 
   const secondaryCopyBtn = el('button', 'secondary-btn', 'Copy Summary Text');
@@ -444,8 +821,8 @@ function mountApp(): void {
   feedbackBox.setAttribute('aria-live', 'polite');
   submitWrap.appendChild(feedbackBox);
 
-  step4.appendChild(submitWrap);
-  form.appendChild(step4);
+  step5.appendChild(submitWrap);
+  form.appendChild(step5);
   shell.appendChild(form);
 
   // Footer note
@@ -454,37 +831,57 @@ function mountApp(): void {
     el(
       'p',
       'footer-copy',
-      'Selkirk Fairmont Christmas 2026 · Continental Basics hosted by Markus & Tricia (Thu Dec 24 – Sun Dec 27 · 6–9 AM)'
+      'Selkirk Fairmont Christmas 2026 · Continental Breakfast Club hosted by Markus & Tricia (Thu Dec 24 – Sun Dec 27 · 6–9 AM)'
     )
   );
   shell.appendChild(footer);
   root.appendChild(shell);
 
   function buildPayload(): BreakfastSurveyPayload | null {
-    const household = HOUSEHOLDS.find((h) => h.id === state.householdId);
-    if (!household) {
-      validationMsg = 'Please tap your household card in Step 1 before submitting!';
+    const chosen = getSelectedMembers();
+    if (chosen.length === 0) {
+      validationMsg =
+        'Please tap at least one portrait in Step 1 so we know who you’re answering for!';
       return null;
     }
+
+    const householdIds = Array.from(new Set(chosen.map((m) => m.householdId)));
+    const households = HOUSEHOLDS.filter((h) => householdIds.includes(h.id)).map((h) => h.label);
     const wakeObj = WAKE_VIBES.find((w) => w.id === state.wakeVibe);
+
+    const stationRanking = state.stationOrder
+      .map((id) => CONTINENTAL_STATIONS.find((s) => s.id === id)?.title || '')
+      .filter(Boolean);
+
+    const wouldEatDrinks = BROAD_MENU_ITEMS.filter(
+      (i) => i.group === 'drinks' && state.votes[i.id] === 'yes'
+    ).map((i) => i.label);
+
+    const wouldEatFood = BROAD_MENU_ITEMS.filter(
+      (i) => i.group === 'food' && state.votes[i.id] === 'yes'
+    ).map((i) => i.label);
+
+    const hardPassItems = BROAD_MENU_ITEMS.filter((i) => state.votes[i.id] === 'no').map(
+      (i) => i.label
+    );
+
     return {
-      schemaVersion: 'v1',
+      schemaVersion: 'v2',
       submittedAtIso: new Date().toISOString(),
-      submissionId: `fb_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
-      householdId: household.id,
-      householdLabel: household.label,
-      respondentName: sanitizeInputText(state.respondentName, 60),
+      submissionId: `fb2_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+      households,
+      selectedPeople: chosen.map((m) => m.name),
+      peopleCount: chosen.length,
       wakeVibe: wakeObj ? `${wakeObj.label} (${wakeObj.window})` : 'Not specified',
-      coffee: [...state.coffee],
-      tea: [...state.tea],
+      stationRanking,
+      rankCustomized: state.rankCustomized,
+      wouldEatDrinks,
+      wouldEatFood,
+      hardPassItems,
       milk: [...state.milk],
-      juice: [...state.juice],
-      fruit: [...state.fruit],
-      yogurt: [...state.yogurt],
-      bakery: [...state.bakery],
-      spreads: [...state.spreads],
       dietary: [...state.dietary],
-      notes: sanitizeInputText(state.notes, 400),
+      realisticMorning: sanitizeInputText(state.realisticMorning, 500),
+      skipsAndBrands: sanitizeInputText(state.skipsAndBrands, 500),
     };
   }
 
@@ -503,11 +900,12 @@ function mountApp(): void {
       'div',
       `status-card ${lastResult.delivered ? 'is-success' : 'is-warning'}`
     );
+    const whoShort = lastPayload.selectedPeople.join(', ');
     const title = lastResult.delivered
-      ? `Thanks, ${lastPayload.householdLabel}! Picks Sent ✓`
+      ? `Thanks, ${whoShort}! Picks Sent ✓`
       : lastResult.configured
         ? 'Connection Hiccup — Picks Still Safe'
-        : 'Preview Ready — Copy Summary or Link Sheet';
+        : 'Picks Ready — Copy Summary for Family Chat';
 
     card.appendChild(el('strong', 'status-title', title));
     card.appendChild(el('p', 'status-body', lastResult.note));
@@ -534,6 +932,7 @@ function mountApp(): void {
     const payload = buildPayload();
     if (!payload) {
       renderFeedback();
+      step1.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
     const text = formatChatSummary(payload);
@@ -582,15 +981,18 @@ function mountApp(): void {
     lastResult = result;
     isSubmitting = false;
     submitBtn.disabled = false;
-    submitBtn.textContent = result.delivered ? 'Update & Resend Picks' : 'Send Our Breakfast Picks';
+    submitBtn.textContent = result.delivered ? 'Update & Resend Picks' : 'Send Breakfast Picks';
     renderFeedback();
     feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
-  // Initial sync
-  syncHouseholds();
+  // Initial render sync
+  syncMemberPickers();
   syncWake();
-  (Object.keys(VALID_OPTION_MAP) as MultiKey[]).forEach((k) => syncChipGroup(k));
+  renderRanker();
+  BROAD_MENU_ITEMS.forEach((item) => syncVoteRow(item.id));
+  syncChipGroup('milk');
+  syncChipGroup('dietary');
   updateProgressBar();
 }
 

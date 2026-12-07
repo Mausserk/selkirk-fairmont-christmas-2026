@@ -1,23 +1,39 @@
-export interface HouseholdCard {
-  id: 'dave_brenda' | 'rachel_gerry' | 'roxy_neil' | 'markus_tricia';
-  label: string;
-  members: string;
-  badge: string;
+export type HouseholdId = 'dave_brenda' | 'rachel_gerry' | 'roxy_neil' | 'markus_tricia';
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  tag?: string;
+  householdId: HouseholdId;
   imageSrc: string;
   defaultDietary?: string[];
 }
 
+export interface HouseholdGroup {
+  id: HouseholdId;
+  label: string;
+  badge: string;
+  selectAllLabel: string;
+  members: FamilyMember[];
+}
+
+export interface ContinentalStation {
+  id: string;
+  title: string;
+  summary: string;
+}
+
+export type VoteChoice = 'yes' | 'no' | 'neutral';
+
+export interface BroadMenuItem {
+  id: string;
+  group: 'drinks' | 'food';
+  label: string;
+  detail: string;
+}
+
 export interface OptionGroup {
-  id:
-    | 'coffee'
-    | 'tea'
-    | 'milk'
-    | 'juice'
-    | 'fruit'
-    | 'yogurt'
-    | 'bakery'
-    | 'spreads'
-    | 'dietary';
+  id: 'milk' | 'dietary';
   title: string;
   subtitle: string;
   options: string[];
@@ -29,37 +45,125 @@ export interface WakeVibe {
   window: string;
 }
 
-export const HOUSEHOLDS: HouseholdCard[] = [
+export const HOUSEHOLDS: HouseholdGroup[] = [
   {
     id: 'dave_brenda',
     label: 'Dave & Brenda',
-    members: 'Grandpa & Grandma',
     badge: '2 blocks away · joining mornings',
-    imageSrc: './assets/crew-dave-brenda.jpg',
+    selectAllLabel: 'Select Both',
+    members: [
+      {
+        id: 'dave',
+        name: 'Dave',
+        tag: 'Grandpa · Co-Champ',
+        householdId: 'dave_brenda',
+        imageSrc: './assets/golf-dave.jpg',
+      },
+      {
+        id: 'brenda',
+        name: 'Brenda',
+        tag: 'Grandma',
+        householdId: 'dave_brenda',
+        imageSrc: './assets/golf-brenda.jpg',
+      },
+    ],
   },
   {
     id: 'rachel_gerry',
-    label: 'Rachel & Gerry',
-    members: '+ Wesley (8) & Paige (6)',
-    badge: 'Airbnb · Thu & Sat Warm Treats',
-    imageSrc: './assets/crew-rachel-gerry.jpg',
+    label: "Rachel & Gerry's Crew",
+    badge: 'Airbnb · Thu & Sat Huddle Treats',
+    selectAllLabel: 'Select Whole Crew',
+    members: [
+      {
+        id: 'rachel',
+        name: 'Rachel',
+        tag: 'Co-Champ',
+        householdId: 'rachel_gerry',
+        imageSrc: './assets/golf-rachel.jpg',
+      },
+      {
+        id: 'gerry',
+        name: 'Gerry',
+        householdId: 'rachel_gerry',
+        imageSrc: './assets/golf-gerry.jpg',
+      },
+      {
+        id: 'wesley',
+        name: 'Wesley',
+        tag: 'Age 8',
+        householdId: 'rachel_gerry',
+        imageSrc: './assets/golf-wesley.jpg',
+      },
+      {
+        id: 'paige',
+        name: 'Paige',
+        tag: 'Age 6',
+        householdId: 'rachel_gerry',
+        imageSrc: './assets/golf-paige.jpg',
+      },
+    ],
   },
   {
     id: 'roxy_neil',
-    label: 'Roxy & Neil',
-    members: '+ Lily (1)',
-    badge: 'Airbnb · Gluten-Free Zone Ready',
-    imageSrc: './assets/crew-roxy-neil.jpg',
-    defaultDietary: ['Gluten-Free (Celiac-Safe / Separate Toaster Zone)'],
+    label: "Roxy & Neil's Crew",
+    badge: 'Airbnb · Dedicated GF Zone',
+    selectAllLabel: 'Select Whole Crew',
+    members: [
+      {
+        id: 'roxy',
+        name: 'Roxy',
+        tag: 'GF Zone Ready',
+        householdId: 'roxy_neil',
+        imageSrc: './assets/golf-roxy.jpg',
+        defaultDietary: ['Gluten-Free (Celiac-Safe / Separate Toaster Zone)'],
+      },
+      {
+        id: 'neil',
+        name: 'Neil',
+        householdId: 'roxy_neil',
+        imageSrc: './assets/golf-neil.jpg',
+      },
+      {
+        id: 'lily',
+        name: 'Lily',
+        tag: 'Age 1',
+        householdId: 'roxy_neil',
+        imageSrc: './assets/golf-lily.jpg',
+        defaultDietary: ['Toddler-Safe Soft Finger Foods (Barclay & Lily)'],
+      },
+    ],
   },
   {
     id: 'markus_tricia',
-    label: 'Markus & Tricia',
-    members: '+ Barclay (1.5)',
+    label: "Markus & Tricia's Crew",
     badge: 'Airbnb · Continental Hosts',
-    imageSrc: './assets/crew-markus-tricia.jpg',
+    selectAllLabel: 'Select Whole Crew',
+    members: [
+      {
+        id: 'markus',
+        name: 'Markus',
+        householdId: 'markus_tricia',
+        imageSrc: './assets/golf-markus.jpg',
+      },
+      {
+        id: 'tricia',
+        name: 'Tricia',
+        householdId: 'markus_tricia',
+        imageSrc: './assets/golf-tricia.jpg',
+      },
+      {
+        id: 'barclay',
+        name: 'Barclay',
+        tag: 'Age 1.5',
+        householdId: 'markus_tricia',
+        imageSrc: './assets/golf-barclay.jpg',
+        defaultDietary: ['Toddler-Safe Soft Finger Foods (Barclay & Lily)'],
+      },
+    ],
   },
 ];
+
+export const ALL_MEMBERS: FamilyMember[] = HOUSEHOLDS.flatMap((h) => h.members);
 
 export const WAKE_VIBES: WakeVibe[] = [
   { id: 'early_bird', label: 'Early Bird', window: '6:00 – 7:15 AM' },
@@ -67,106 +171,167 @@ export const WAKE_VIBES: WakeVibe[] = [
   { id: 'sleep_in', label: 'Sleep-In Club', window: '8:30 AM+' },
 ];
 
-export const MORNING_MUG_GROUPS: OptionGroup[] = [
+export const CONTINENTAL_STATIONS: ContinentalStation[] = [
   {
-    id: 'coffee',
-    title: 'Coffee & Hot Drinks',
-    subtitle: 'Tap everything your crew drinks in the morning',
-    options: [
-      'Drip / Brewed Coffee',
-      'Decaf Coffee',
-      'Not a coffee drinker',
-    ],
+    id: 'bakery_spreads',
+    title: 'Store-Bought Bakery, Toast & Spreads Bar',
+    summary:
+      'Bagels, sourdough, English muffins, dedicated GF bread & day-old pastries — loaded with butter, cream cheese, jams, nut butters, cheese spreads & honey (no fresh baking; saving warm bakes for 9 AM!).',
   },
   {
-    id: 'tea',
-    title: 'Tea Station',
-    subtitle: "Markus is bringing fancy Murchie's tea from Victoria!",
-    options: [
-      "Murchie's Black Tea (Markus bringing)",
-      'Herbal / Peppermint / Chamomile Tea',
-      'Green Tea / Chai',
-    ],
+    id: 'alpine_cold_plate',
+    title: 'European Alpine Savory Cold Plate',
+    summary:
+      'Chilled, zero-stove protein & savory favorites: pre-peeled hard-boiled eggs, sliced cheeses & Babybel, smoked salmon with cream cheese & capers, plus avocado.',
   },
   {
-    id: 'milk',
-    title: 'Milk & Creamers',
-    subtitle: 'For coffee, cereal, oats & toddler cups',
-    options: [
-      'Half & Half (10% Cream)',
-      'Heavy / Whipping Cream',
-      'Whole / Homogenized Milk (3.25%)',
-      '2% Milk',
-      'Oat Milk (Barista / Original)',
-      'Almond Milk',
-      'Lactose-Free Milk',
-    ],
+    id: 'fruit_citrus',
+    title: 'Festive Winter Fruit Salad & Citrus Bowl',
+    summary:
+      'Pre-cut night-before winter fruit salad (berries, clementines, grapes & pomegranate sparkle) plus grab-and-go bananas & Honeycrisp apples.',
   },
   {
-    id: 'juice',
-    title: 'Morning Juice',
-    subtitle: 'Optional chilled juice for the table',
-    options: ['Orange Juice', 'Apple Juice', 'Skip juice'],
+    id: 'cereal_yogurt',
+    title: 'Yogurt Parfait & Classic Cereal Bar',
+    summary:
+      'Plain & vanilla Greek yogurt, Certified GF granola, honey/maple drizzle, kids yogurt pouches, plus classic self-pour cereal (Cheerios / GF Chex).',
+  },
+  {
+    id: 'oats_porridge',
+    title: 'Overnight Oats & Kettle Porridge Station',
+    summary:
+      'Make-ahead chilled cinnamon-maple overnight oats or instant hot-water Certified GF porridge with brown sugar, dried cranberries & nuts.',
+  },
+  {
+    id: 'mimosas_bubbles',
+    title: 'Christmas Mimosas & Zero-Proof Bubbly Bar',
+    summary:
+      'Chilled non-alcoholic sparkling cider/champagne with orange, cranberry-pomegranate & apple juice for festive morning toasts.',
   },
 ];
 
-export const CONTINENTAL_GROUPS: OptionGroup[] = [
+export const BROAD_MENU_ITEMS: BroadMenuItem[] = [
+  // Morning Mugs & Festive Drinks
   {
-    id: 'fruit',
-    title: 'Fresh Fruit',
-    subtitle: 'Grab-and-go fruit bowls for all 4 mornings',
-    options: [
-      'Bananas',
-      'Strawberries',
-      'Blueberries',
-      'Raspberries',
-      'Mandarin Oranges / Clementines',
-      'Grapes (Seedless)',
-      'Apples (Honeycrisp / Gala)',
-    ],
+    id: 'coffee_regular',
+    group: 'drinks',
+    label: 'Brewed Coffee (Regular)',
+    detail: 'Fresh pot ready early each morning',
   },
   {
-    id: 'yogurt',
-    title: 'Yogurt & Bowls',
-    subtitle: 'Parfait bar & easy toddler/kid options',
-    options: [
-      'Plain Greek Yogurt',
-      'Vanilla Greek Yogurt',
-      'Kids Yogurt Tubes / Pouches',
-      'Granola (Gluten-Free)',
-      'Granola (Regular)',
-      'Instant / Quick Oats',
-    ],
+    id: 'coffee_decaf',
+    group: 'drinks',
+    label: 'Decaf Coffee',
+    detail: 'Easy decaf option for morning or later',
   },
   {
-    id: 'bakery',
-    title: 'Bakery & Toast',
-    subtitle: 'Remember: 9–10 AM Warm Treats are separate, so keep basics light!',
-    options: [
-      'Croissants / Bakery Pastries',
-      'Bagels (Plain / Everything)',
-      'Sourdough / Artisanal Loaf',
-      'Gluten-Free Bread / Bagels',
-      'English Muffins',
-      'Kids Cereal (Cheerios / GF Chex)',
-    ],
+    id: 'murchies_tea',
+    group: 'drinks',
+    label: "Murchie's Black Tea (Markus bringing)",
+    detail: 'Fancy Victoria black tea with cream, milk or lemon',
   },
   {
-    id: 'spreads',
-    title: 'Spreads & Protein Boosters',
-    subtitle: 'Easy no-cook protein & bagel toppings',
-    options: [
-      'Cream Cheese (Plain / Herb)',
-      'Real Salted Butter',
-      'Peanut Butter / Almond Butter',
-      'Berry Jam & Maple Syrup',
-      'Hard-Boiled Eggs (Grab-and-Go)',
-      'Cheddar Slices / Babybel / Cheese Strings',
-      'Smoked Salmon + Capers',
-      'Avocados',
-    ],
+    id: 'herbal_chai_tea',
+    group: 'drinks',
+    label: 'Herbal / Peppermint / Chai Tea',
+    detail: 'Cozy caffeine-free and spiced tea bags',
+  },
+  {
+    id: 'hot_chocolate',
+    group: 'drinks',
+    label: 'Hot Chocolate',
+    detail: 'Festive warm mug for kids and grown-ups',
+  },
+  {
+    id: 'mimosas_juices',
+    group: 'drinks',
+    label: 'Sparkling Non-Alcoholic Mimosas & Juices',
+    detail: 'Zero-proof bubbly + orange, cranberry-pom & apple juice',
+  },
+
+  // Zero-Cook Continental Eats
+  {
+    id: 'fruit_salad',
+    group: 'food',
+    label: 'Festive Winter Fruit Salad & Whole Fruit',
+    detail: 'Pre-cut night-before berries/citrus + bananas & apples',
+  },
+  {
+    id: 'yogurt_parfait',
+    group: 'food',
+    label: 'Greek Yogurt & GF Granola Parfaits',
+    detail: 'Plain & vanilla Greek yogurt, Certified GF granola & honey',
+  },
+  {
+    id: 'kids_pouches',
+    group: 'food',
+    label: 'Kids Yogurt Pouches / Tubes',
+    detail: 'Zero-mess grab-and-go for the kiddos',
+  },
+  {
+    id: 'oats_porridge_item',
+    group: 'food',
+    label: 'Overnight Oats / Instant GF Porridge',
+    detail: 'Prepped night-before jars or hot-kettle oats + maple',
+  },
+  {
+    id: 'classic_cereal',
+    group: 'food',
+    label: 'Classic Cereal (Cheerios / GF Chex)',
+    detail: 'Quick self-pour bowls & toddler finger snacks',
+  },
+  {
+    id: 'bagels_toast',
+    group: 'food',
+    label: 'Bagels, Sourdough Toast & English Muffins',
+    detail: 'Store-bought self-serve toaster station',
+  },
+  {
+    id: 'gf_bread_bagels',
+    group: 'food',
+    label: 'Gluten-Free Bread & Bagels',
+    detail: 'Dedicated Celiac-safe GF toaster & separate spreads',
+  },
+  {
+    id: 'day_old_pastries',
+    group: 'food',
+    label: 'Store-Bought / Day-Old Pastries',
+    detail: 'Light grab-and-go croissants or danishes (not fresh baked)',
+  },
+  {
+    id: 'spreads_bar',
+    group: 'food',
+    label: 'Spreads Bar (Butter, Cream Cheese, Jams, Nut Butters & Cheese Spreads)',
+    detail: 'Loaded toppings tray for bagels, toast & muffins',
+  },
+  {
+    id: 'eggs_cheese_plate',
+    group: 'food',
+    label: 'Hard-Boiled Eggs & Alpine Cheese Plate',
+    detail: 'Pre-peeled eggs, cheddar/Brie wedges & Babybel',
+  },
+  {
+    id: 'smoked_salmon_avo',
+    group: 'food',
+    label: 'Smoked Salmon, Capers & Avocado',
+    detail: 'Elevated chilled chalet bagel & toast toppers',
   },
 ];
+
+export const MILK_GROUP: OptionGroup = {
+  id: 'milk',
+  title: 'Milk & Creamers',
+  subtitle: 'For coffee, tea, hot chocolate, cereal & toddler cups',
+  options: [
+    'Half & Half (10% Cream)',
+    'Heavy / Whipping Cream',
+    'Whole Milk (3.25% — toddlers & cereal)',
+    '2% Milk',
+    'Oat Milk (Barista / Original)',
+    'Almond Milk',
+    'Lactose-Free Milk',
+  ],
+};
 
 export const DIETARY_GROUP: OptionGroup = {
   id: 'dietary',
