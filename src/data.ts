@@ -21,6 +21,10 @@ export interface ContinentalStation {
   id: string;
   title: string;
   summary: string;
+  imageSrc: string;
+  imageAlt: string;
+  accentColor: string;
+  tintBg: string;
 }
 
 export type VoteChoice = 'yes' | 'no' | 'neutral';
@@ -177,36 +181,60 @@ export const CONTINENTAL_STATIONS: ContinentalStation[] = [
     title: 'Store-Bought Bakery, Toast & Spreads Bar',
     summary:
       'Bagels, sourdough, English muffins, dedicated GF bread & day-old pastries — loaded with butter, cream cheese, jams, nut butters, cheese spreads & honey (no fresh baking; saving warm bakes for 9 AM!).',
+    imageSrc: './assets/station-bakery.jpg',
+    imageAlt: 'Illustrated basket of bagel, sourdough toast, butter, and tartan berry jam jar',
+    accentColor: '#b5671b',
+    tintBg: '#fdf7ee',
   },
   {
     id: 'alpine_cold_plate',
     title: 'European Alpine Savory Cold Plate',
     summary:
       'Chilled, zero-stove protein & savory favorites: pre-peeled hard-boiled eggs, sliced cheeses & Babybel, smoked salmon with cream cheese & capers, plus avocado.',
+    imageSrc: './assets/station-alpine.jpg',
+    imageAlt: 'Illustrated wooden board with hard-boiled eggs, cheese wedge, smoked salmon, and avocado',
+    accentColor: '#25636b',
+    tintBg: '#f2f8f8',
   },
   {
     id: 'fruit_citrus',
     title: 'Festive Winter Fruit Salad & Citrus Bowl',
     summary:
       'Pre-cut night-before winter fruit salad (berries, clementines, grapes & pomegranate sparkle) plus grab-and-go bananas & Honeycrisp apples.',
+    imageSrc: './assets/station-fruit.jpg',
+    imageAlt: 'Illustrated festive fruit bowl overflowing with berries, clementines, pomegranate, and banana',
+    accentColor: '#a62639',
+    tintBg: '#fdf3f4',
   },
   {
     id: 'cereal_yogurt',
     title: 'Yogurt Parfait & Classic Cereal Bar',
     summary:
       'Plain & vanilla Greek yogurt, Certified GF granola, honey/maple drizzle, kids yogurt pouches, plus classic self-pour cereal (Cheerios / GF Chex).',
+    imageSrc: './assets/station-yogurt.jpg',
+    imageAlt: 'Illustrated layered Greek yogurt berry parfait glass beside a bowl of classic cereal',
+    accentColor: '#256945',
+    tintBg: '#f2f9f4',
   },
   {
     id: 'oats_porridge',
     title: 'Overnight Oats & Kettle Porridge Station',
     summary:
       'Make-ahead chilled cinnamon-maple overnight oats or instant hot-water Certified GF porridge with brown sugar, dried cranberries & nuts.',
+    imageSrc: './assets/station-oats.jpg',
+    imageAlt: 'Illustrated steaming porridge bowl with cinnamon stick, maple pitcher, and overnight oats jar',
+    accentColor: '#8c4b27',
+    tintBg: '#faf4ee',
   },
   {
     id: 'mimosas_bubbles',
     title: 'Christmas Mimosas & Zero-Proof Bubbly Bar',
     summary:
       'Chilled non-alcoholic sparkling cider/champagne with orange, cranberry-pomegranate & apple juice for festive morning toasts.',
+    imageSrc: './assets/station-mimosas.jpg',
+    imageAlt: 'Illustrated clinking orange and cranberry mimosa flutes beside a sparkling cider bottle',
+    accentColor: '#b58415',
+    tintBg: '#fef9eb',
   },
 ];
 

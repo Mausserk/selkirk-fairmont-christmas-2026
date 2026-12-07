@@ -496,6 +496,8 @@ function mountApp(): void {
 
       const li = el('li', `rank-card ${idx === 0 ? 'is-top-rank' : ''}`);
       li.draggable = true;
+      li.style.setProperty('--station-accent', station.accentColor);
+      li.style.setProperty('--station-tint', station.tintBg);
 
       li.addEventListener('dragstart', (ev) => {
         dragSrcIndex = idx;
@@ -531,6 +533,9 @@ function mountApp(): void {
         }
       });
 
+      const grip = el('span', 'rank-grip', '⋮⋮');
+      grip.setAttribute('aria-hidden', 'true');
+
       const badge = el('div', 'rank-badge');
       badge.appendChild(el('span', 'rank-num', `#${idx + 1}`));
       if (idx === 0) {
@@ -538,6 +543,13 @@ function mountApp(): void {
       } else if (idx === state.stationOrder.length - 1) {
         badge.appendChild(el('span', 'rank-tag is-last', 'Lowest'));
       }
+
+      const iconFrame = el('div', 'rank-icon-frame');
+      const iconImg = el('img', 'rank-icon-img');
+      iconImg.src = station.imageSrc;
+      iconImg.alt = station.imageAlt;
+      iconImg.draggable = false;
+      iconFrame.appendChild(iconImg);
 
       const content = el('div', 'rank-content');
       content.appendChild(el('strong', 'rank-title', station.title));
@@ -557,7 +569,7 @@ function mountApp(): void {
       downBtn.addEventListener('click', () => moveStation(idx, idx + 1));
 
       controls.append(upBtn, downBtn);
-      li.append(badge, content, controls);
+      li.append(grip, badge, iconFrame, content, controls);
       rankList.appendChild(li);
     });
   }
