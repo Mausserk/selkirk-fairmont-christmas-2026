@@ -24,7 +24,8 @@ const COOLDOWN_MS = 3500;
  * Paste your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
  * from XMAS_T03_Fairmont_Continental_Breakfast_and_Grocery_Plan once deployed.
  */
-const DEFAULT_WEBHOOK_URL = '';
+const DEFAULT_WEBHOOK_URL =
+  'https://script.google.com/macros/s/AKfycbxjHY4MMuov6VlWdNOuCDqm9CKjr1fQVxgjn1HjDGAxdeS3Lwo_7Ui4q_k4faDNCD0Nkw/exec';
 
 /**
  * Strips control characters and guards against spreadsheet formula injection.
