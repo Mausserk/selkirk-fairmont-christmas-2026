@@ -111,7 +111,7 @@ export async function postBreakfastSurvey(
     return {
       delivered: false,
       configured: false,
-      note: 'Google Sheet auto-sync is not linked yet. Your picks are ready below — tap "Copy Summary for Family Chat" to text them straight to Markus!',
+      note: 'Google Sheet auto-sync is temporarily offline. Please let Markus know!',
     };
   }
 
@@ -127,13 +127,13 @@ export async function postBreakfastSurvey(
     return {
       delivered: true,
       configured: true,
-      note: 'Sent to Markus & Tricia’s Fairmont Breakfast Sheet! Your picks automatically roll into the Cranbrook & Invermere grocery plan. You can update and resubmit anytime if you think of something else.',
+      note: 'Sent straight to Markus & Tricia’s Fairmont Breakfast Sheet! You’re all set — you can close this page now, or update and resubmit anytime if you think of something else.',
     };
   } catch {
     return {
       delivered: false,
       configured: true,
-      note: 'Hit a brief connection hiccup reaching the Sheet. Your picks are safely preserved — please tap Submit again or tap "Copy Summary" to send directly to Markus.',
+      note: 'Hit a brief connection hiccup reaching the Sheet. Your picks are still saved right here — please check your signal and tap Send Breakfast Picks again.',
     };
   }
 }

@@ -15,8 +15,6 @@ import {
   sanitizeInputText,
   checkCooldownAllowed,
   postBreakfastSurvey,
-  formatChatSummary,
-  resolveWebhookUrl,
   type BreakfastSurveyPayload,
 } from './utils/submission';
 
@@ -957,11 +955,8 @@ function mountApp(): void {
   const submitBtn = el('button', 'primary-submit-btn', 'Send Breakfast Picks');
   submitBtn.type = 'submit';
 
-  const secondaryCopyBtn = el('button', 'secondary-btn', 'Copy Summary Text');
-  secondaryCopyBtn.type = 'button';
-
   const btnRow = el('div', 'action-btn-row');
-  btnRow.append(submitBtn, secondaryCopyBtn);
+  btnRow.append(submitBtn);
   submitWrap.appendChild(btnRow);
 
   const feedbackBox = el('div', 'feedback-region');
@@ -1051,55 +1046,12 @@ function mountApp(): void {
     const whoShort = lastPayload.selectedPeople.join(', ');
     const title = lastResult.delivered
       ? `Thanks, ${whoShort}! Picks Sent ✓`
-      : lastResult.configured
-        ? 'Connection Hiccup — Picks Still Safe'
-        : 'Picks Ready — Copy Summary for Family Chat';
+      : 'Connection Hiccup — Please Tap Send Again';
 
     card.appendChild(el('strong', 'status-title', title));
     card.appendChild(el('p', 'status-body', lastResult.note));
-
-    const summaryText = formatChatSummary(lastPayload);
-    const pre = el('pre', 'summary-preview', summaryText);
-    card.appendChild(pre);
-
-    const copyReceiptBtn = el('button', 'copy-receipt-btn', 'Copy Summary for Family Chat');
-    copyReceiptBtn.type = 'button';
-    copyReceiptBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(summaryText);
-        copyReceiptBtn.textContent = 'Copied to Clipboard ✓';
-      } catch {
-        copyReceiptBtn.textContent = 'Select & copy the text box above';
-      }
-    });
-    card.appendChild(copyReceiptBtn);
     feedbackBox.appendChild(card);
   }
-
-  secondaryCopyBtn.addEventListener('click', async () => {
-    const payload = buildPayload();
-    if (!payload) {
-      renderFeedback();
-      step1.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    const text = formatChatSummary(payload);
-    try {
-      await navigator.clipboard.writeText(text);
-      secondaryCopyBtn.textContent = 'Copied ✓';
-      window.setTimeout(() => {
-        secondaryCopyBtn.textContent = 'Copy Summary Text';
-      }, 2400);
-    } catch {
-      lastPayload = payload;
-      lastResult = {
-        delivered: false,
-        configured: Boolean(resolveWebhookUrl()),
-        note: 'Here is your formatted summary — tap and hold to copy for the family group chat!',
-      };
-      renderFeedback();
-    }
-  });
 
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
