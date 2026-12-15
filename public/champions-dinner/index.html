@@ -657,10 +657,10 @@
     width: 416px;
     height: 600px;
     margin-left: -208px;
-    perspective: 1550px;
+    perspective: 1850px;
     transform-origin: 50% 50%;
     transform: translate3d(0, 88px, 0) scale(0.86);
-    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    transition: transform 0.86s cubic-bezier(0.25, 0.08, 0.18, 1), opacity 0.36s ease;
     pointer-events: none;
   }
   .e5-letter-carrier.is-gliding {
@@ -675,19 +675,25 @@
     width: 416px;
     height: 600px;
     transform-style: preserve-3d;
+    transform: rotateX(4.5deg);
+    transition: transform 1.15s cubic-bezier(0.26, 0.06, 0.16, 1);
+  }
+  .e5-paper-sheet.is-laying-flat {
+    transform: rotateX(0deg);
   }
   .e5-sheet-shadow {
     position: absolute;
-    inset: 14px 12px 10px 12px;
-    background: rgba(0, 0, 0, 0.62);
-    filter: blur(24px);
+    inset: 14px 10px 8px 10px;
+    background: rgba(0, 0, 0, 0.68);
+    filter: blur(26px);
     opacity: 0;
-    transform: translateZ(-2px);
-    transition: opacity 0.54s ease;
+    transform: translate3d(0, 12px, -12px);
+    transition: opacity 0.88s ease, transform 0.88s cubic-bezier(0.25, 0.08, 0.2, 1);
     pointer-events: none;
   }
   .e5-sheet-shadow.is-visible {
     opacity: 1;
+    transform: translate3d(0, 8px, -12px);
   }
 
   .e5-fold-panel {
@@ -695,41 +701,80 @@
     width: 416px;
     height: 200px;
     transform-style: preserve-3d;
+    will-change: transform;
   }
   .e5-tri-top {
-    z-index: 4;
-    transform-origin: bottom center;
-    transform: translateZ(2px) rotateX(-179deg);
-    transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 5;
+    transform-origin: 50% 100%;
+    transform: translate3d(0, 0, 6px) rotateX(-178.5deg);
+    transition: transform 0.96s cubic-bezier(0.28, 0.05, 0.16, 1);
   }
   .e5-tri-top.is-unfolded {
-    transform: translateZ(0px) rotateX(0deg);
+    transform: translate3d(0, 0, 0px) rotateX(0deg);
   }
   .e5-tri-mid {
     z-index: 2;
+    transform: translate3d(0, 0, 0px);
   }
   .e5-tri-bottom {
-    z-index: 3;
-    transform-origin: top center;
-    transform: translateZ(-1px) rotateX(179deg);
-    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 4;
+    transform-origin: 50% 0%;
+    transform: translate3d(0, 0, -6px) rotateX(178.5deg);
+    transition: transform 1.04s cubic-bezier(0.28, 0.05, 0.16, 1);
   }
   .e5-tri-bottom.is-unfolded {
-    transform: translateZ(0px) rotateX(0deg);
+    transform: translate3d(0, 0, 0px) rotateX(0deg);
   }
 
   .e5-panel-face {
     position: absolute;
-    inset: 0;
+    top: -0.5px;
+    left: 0;
+    right: 0;
+    bottom: -0.5px;
     overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
+    background-color: #FAF4E6;
     background-image: var(--img-ivory);
     background-size: 100% 300%;
     background-repeat: no-repeat;
+    outline: 1px solid transparent;
   }
-  .e5-panel-front { transform: translateZ(0.6px); }
-  .e5-panel-back  { transform: rotateX(180deg) translateZ(0.6px); filter: brightness(0.95); }
+  .e5-panel-front {
+    transform: translateZ(1.1px);
+  }
+  .e5-panel-back {
+    transform: rotateX(180deg) translateZ(1.1px);
+    background-color: #EFE4CC;
+    filter: brightness(0.95) saturate(0.96);
+    border: 1px solid rgba(154, 111, 34, 0.24);
+    box-shadow:
+      inset 0 0 28px rgba(72, 46, 18, 0.18),
+      0 10px 22px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Directional ambient light veil gives 120lb heavy cardstock physical weight as it swings open */
+  .e5-tri-top .e5-panel-front::after,
+  .e5-tri-bottom .e5-panel-front::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0.36;
+    transition: opacity 0.96s cubic-bezier(0.26, 0.06, 0.16, 1);
+  }
+  .e5-tri-top .e5-panel-front::after {
+    background: linear-gradient(to top, rgba(36, 22, 8, 0.36) 0%, rgba(36, 22, 8, 0.14) 55%, rgba(36, 22, 8, 0.04) 100%);
+  }
+  .e5-tri-bottom .e5-panel-front::after {
+    background: linear-gradient(to bottom, rgba(36, 22, 8, 0.34) 0%, rgba(36, 22, 8, 0.14) 55%, rgba(36, 22, 8, 0.04) 100%);
+  }
+  .e5-tri-top.is-unfolded .e5-panel-front::after,
+  .e5-tri-bottom.is-unfolded .e5-panel-front::after {
+    opacity: 0;
+  }
 
   .e5-page-slice {
     position: absolute;
@@ -744,23 +789,24 @@
 
   .e5-crease-shadow {
     position: absolute;
-    left: 2%;
-    right: 2%;
-    height: 28px;
-    z-index: 6;
+    left: 0;
+    right: 0;
+    height: 20px;
+    z-index: 7;
     pointer-events: none;
-    transition: opacity 0.62s ease;
+    will-change: opacity;
+    transition: opacity 0.92s cubic-bezier(0.25, 0.08, 0.2, 1);
   }
   .e5-crease-top {
     bottom: 0;
-    opacity: 0.62;
-    background: linear-gradient(to top, rgba(36, 22, 8, 0.28), transparent);
+    opacity: 0.42;
+    background: linear-gradient(to top, rgba(44, 28, 12, 0.24), transparent);
   }
   .e5-crease-top.is-flat { opacity: 0; }
   .e5-crease-bot {
     top: 0;
-    opacity: 0.62;
-    background: linear-gradient(to bottom, rgba(36, 22, 8, 0.26), transparent);
+    opacity: 0.42;
+    background: linear-gradient(to bottom, rgba(44, 28, 12, 0.22), transparent);
   }
   .e5-crease-bot.is-flat { opacity: 0; }
 
@@ -811,12 +857,12 @@
     50%      { opacity: 1;    transform: scale(1.15); }
   }
 
-  /* ── Compact Preview Inside the 3D Folding Panels (exact miniature of open card) ── */
+  /* ── Compact Preview Inside the 3D Folding Panels (portrait sits 100% inside middle panel y=200..400!) ── */
   .mini-card {
     position: relative;
     width: 416px;
     height: 600px;
-    padding: 20px 24px 18px;
+    padding: 26px 24px 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -836,14 +882,14 @@
     border: 0.75px solid rgba(154, 111, 34, 0.62);
   }
   .mini-crest {
-    width: 58px;
-    height: 58px;
+    width: 68px;
+    height: 68px;
     object-fit: contain;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
   .mini-kicker {
     font-family: 'Cinzel', Georgia, serif;
-    font-size: 7.5px;
+    font-size: 7.8px;
     font-weight: 700;
     letter-spacing: 0.22em;
     color: var(--gold-ink);
@@ -851,51 +897,56 @@
   }
   .mini-title {
     font-family: 'Cinzel', Georgia, serif;
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: 0.12em;
     color: var(--augusta-forest);
-    margin: 3px 0 2px;
+    margin: 5px 0 4px;
+    line-height: 1.1;
   }
   .mini-sub {
     font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 12px;
+    font-size: 12.2px;
     font-style: italic;
     color: var(--muted-ink);
-    margin: 0 0 8px;
+    margin: 0 0 22px;
+    line-height: 1.3;
   }
+  /* Framed strictly inside middle panel (y=207..392) so fold seams at y=200 & y=400 NEVER cut across the photo */
   .mini-portrait-wrap {
-    width: 248px;
-    border: 1.5px solid rgba(154, 111, 34, 0.72);
+    width: 206px;
+    border: 1.5px solid rgba(154, 111, 34, 0.76);
     padding: 3px;
     background: #FFFDF7;
-    box-shadow: 0 4px 12px rgba(20, 35, 24, 0.14);
-    margin-bottom: 6px;
+    box-shadow: 0 5px 14px rgba(20, 35, 24, 0.15);
+    margin-bottom: 18px;
   }
   .mini-portrait-wrap img {
     display: block;
     width: 100%;
-    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
   }
   .mini-plaque {
     font-family: 'Cinzel', Georgia, serif;
-    font-size: 7.2px;
+    font-size: 6.8px;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     color: var(--augusta-forest);
     background: rgba(214, 169, 75, 0.18);
     border-top: 1px solid rgba(154, 111, 34, 0.4);
-    padding: 3px 6px;
+    padding: 3px 5px;
     text-transform: uppercase;
+    white-space: nowrap;
   }
   .mini-body {
     font-size: 9.8px;
-    line-height: 1.46;
+    line-height: 1.48;
     color: var(--espresso-ink);
-    margin: 5px 4px;
+    margin: 6px 6px 6px;
   }
   .mini-german-badge {
-    margin: 6px 0 4px;
+    margin: 4px 0 6px;
     padding: 5px 12px;
     border: 1px dashed rgba(140, 26, 38, 0.5);
     background: rgba(140, 26, 38, 0.06);
@@ -1451,6 +1502,9 @@
     overflow: hidden;
     padding-bottom: 16px; /* room for Frosty's downward speech-bubble tail! */
   }
+  .secret-egg-shell.is-unlocked .secret-egg-clip {
+    overflow: visible;
+  }
   .secret-egg-card-wrap {
     position: relative;
   }
@@ -1476,7 +1530,7 @@
     height: 0;
     border-left: 9px solid transparent;
     border-right: 12px solid transparent;
-    border-top: 13px solid #FBF4E5;
+    border-top: 13px solid #EAD5AA;
     z-index: 3;
   }
   .secret-egg-card {
@@ -1484,10 +1538,13 @@
     overflow: hidden;
     border: 1.6px solid var(--augusta-forest);
     border-radius: 16px;
-    background: linear-gradient(180deg, #FFFDF7 0%, #FBF4E5 100%);
+    background: linear-gradient(180deg, #F3E5C6 0%, #EAD5AA 100%);
     padding: 16px 17px 18px;
     text-align: center;
-    box-shadow: 0 8px 24px rgba(20, 42, 29, 0.14), inset 0 0 26px rgba(214, 169, 75, 0.10);
+    box-shadow:
+      0 10px 26px rgba(20, 42, 29, 0.16),
+      inset 0 1px 0 rgba(255, 248, 228, 0.55),
+      inset 0 0 36px rgba(166, 112, 32, 0.16);
   }
   .stew-steam-overlay {
     position: absolute;
@@ -3780,16 +3837,16 @@
       shellFlap.classList.add('is-flap-behind');
     });
 
-    // Phase 4: Glide folded invitation out of pocket (940ms)
+    // Phase 4: Glide heavy folded invitation out of pocket (940ms)
     after(940, () => {
       phase = 'gliding';
       letterCarrier.classList.add('is-gliding');
       promptText.textContent = 'Drawing Out the Invitation…';
-      playPaperRustle(0.45, 1250);
+      playPaperRustle(0.52, 980);
     });
 
-    // Phase 5: Envelope clears & letter centers (1560ms)
-    after(1560, () => {
+    // Phase 5: Envelope clears & heavy letter centers (1640ms)
+    after(1640, () => {
       phase = 'clearing';
       envAnchor.classList.remove('is-tipping');
       envAnchor.classList.add('is-receding');
@@ -3799,25 +3856,28 @@
       promptText.textContent = 'Unfolding Your Masters Invitation…';
     });
 
-    // Phase 6: Unfold top trifold panel (1780ms)
-    after(1780, () => {
+    // Phase 6: Unfold heavy cotton top trifold panel (1920ms)
+    after(1920, () => {
       phase = 'unfolding-top';
       triTop.classList.add('is-unfolded');
       creaseTop.classList.add('is-flat');
-      playPaperRustle(0.34, 1500);
+      const paperSheet = letterCarrier.querySelector('.e5-paper-sheet');
+      if (paperSheet) paperSheet.classList.add('is-laying-flat');
+      playPaperRustle(0.54, 820);
     });
 
-    // Phase 7: Unfold bottom trifold panel + magical celesta shimmer (2040ms)
-    after(2040, () => {
+    // Phase 7: Unfold heavy cotton bottom trifold panel + magical celesta shimmer (2340ms)
+    after(2340, () => {
       phase = 'unfolding-bot';
       triBottom.classList.add('is-unfolded');
       creaseBot.classList.add('is-flat');
       sheetShadow.classList.add('is-visible');
+      playPaperRustle(0.56, 760);
       playWarmChime();
     });
 
-    // Phase 8: Lock seamlessly into crisp full-fidelity interactive sheet (2760ms)
-    after(2760, () => {
+    // Phase 8: Lock seamlessly into crisp full-fidelity interactive sheet after full settle (3440ms)
+    after(3440, () => {
       showOpenedInvitation();
     });
   }
@@ -3834,6 +3894,8 @@
     envAnchor.classList.add('is-arriving');
     pocketSlot.classList.remove('is-cleared');
     letterCarrier.classList.remove('is-gliding', 'is-centered');
+    const paperSheet = letterCarrier.querySelector('.e5-paper-sheet');
+    if (paperSheet) paperSheet.classList.remove('is-laying-flat');
     sheetShadow.classList.remove('is-visible');
     triTop.classList.remove('is-unfolded');
     triBottom.classList.remove('is-unfolded');
