@@ -1090,65 +1090,228 @@
     flex-shrink: 0;
   }
 
-  /* Framed David & Rachel Champions Golf Caricature */
-  .portrait-frame-btn {
-    appearance: none;
-    border: 0;
-    padding: 0;
-    background: transparent;
-    cursor: pointer;
+  /* Tactile Physical Stacked Photo-Flip Deck (All 7 Sonnyside Teams & Family) */
+  .photo-deck-wrap {
     width: 100%;
     max-width: 444px;
-    margin: 2px 0 18px;
+    margin: 4px 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .photo-deck-stage {
+    position: relative;
+    width: 100%;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: 22px;
+  }
+  .photo-deck-sizer {
+    visibility: hidden;
+    pointer-events: none;
+    width: 100%;
+  }
+  .photo-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
     text-align: center;
-    border-radius: 4px;
-    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: 50% 62%;
+    will-change: transform, opacity;
+    transition:
+      transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.34s ease,
+      filter 0.34s ease;
+    pointer-events: none;
   }
-  .portrait-frame-btn:hover {
-    transform: translateY(-2px) scale(1.012);
+  .photo-card.is-top {
+    pointer-events: auto;
   }
-  .portrait-frame-btn:focus-visible {
-    outline: 2px solid var(--augusta-forest);
-    outline-offset: 4px;
+  .photo-card.is-dragging {
+    transition: none !important;
   }
-  .portrait-mat {
+  .photo-card.is-peeling-right {
+    z-index: 42 !important;
+    transition: transform 0.25s cubic-bezier(0.32, 0.08, 0.24, 1), opacity 0.25s ease;
+    transform: translate3d(96%, -18px, 0) rotate(11deg) scale(1.02) !important;
+  }
+  .photo-card.is-peeling-left {
+    z-index: 42 !important;
+    transition: transform 0.25s cubic-bezier(0.32, 0.08, 0.24, 1), opacity 0.25s ease;
+    transform: translate3d(-96%, -18px, 0) rotate(-11deg) scale(1.02) !important;
+  }
+  .photo-card.is-tucking-back {
+    z-index: 4 !important;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    transform: translate3d(2px, 13px, 0) rotate(-1.6deg) scale(0.945) !important;
+    opacity: 0.25 !important;
+  }
+  .photo-card.is-pulling-in-left {
+    z-index: 42 !important;
+    transition: none !important;
+    transform: translate3d(-96%, -14px, 0) rotate(-10deg) scale(0.99) !important;
+    opacity: 1 !important;
+  }
+  .photo-card.is-pulling-in-right {
+    z-index: 42 !important;
+    transition: none !important;
+    transform: translate3d(96%, -14px, 0) rotate(10deg) scale(0.99) !important;
+    opacity: 1 !important;
+  }
+  .photo-mat {
     border: 1.5px solid rgba(154, 111, 34, 0.78);
     padding: 6px;
     background: #FFFDF8;
     box-shadow:
-      0 10px 26px rgba(24, 34, 24, 0.16),
-      inset 0 0 0 1px rgba(20, 61, 41, 0.16);
+      0 11px 24px rgba(24, 34, 24, 0.19),
+      0 3px 8px rgba(24, 34, 24, 0.11),
+      inset 0 0 0 1px rgba(20, 61, 41, 0.15);
     border-radius: 3px;
+    transition: box-shadow 0.3s ease;
+  }
+  .photo-card:not(.is-top) .photo-mat {
+    background: #F7F1E2;
+    box-shadow:
+      0 6px 14px rgba(24, 34, 24, 0.15),
+      inset 0 0 0 1px rgba(20, 61, 41, 0.12);
+  }
+  .photo-card.is-peeling-right .photo-mat,
+  .photo-card.is-peeling-left .photo-mat {
+    box-shadow:
+      0 22px 38px rgba(18, 28, 18, 0.32),
+      0 6px 14px rgba(18, 28, 18, 0.18);
+  }
+  .portrait-img-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #EFE7D4;
   }
   .portrait-img {
     display: block;
     width: 100%;
-    height: auto;
-    border-radius: 2px;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .photo-rank-ribbon {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(20, 61, 41, 0.9);
+    border: 1px solid rgba(245, 226, 179, 0.72);
+    color: #FAF1D8;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+  }
+  .photo-rank-ribbon.is-crimson {
+    background: rgba(140, 26, 38, 0.92);
+  }
+  .photo-rank-ribbon.is-gold {
+    background: rgba(132, 92, 22, 0.94);
   }
   .portrait-plaque {
     margin-top: 6px;
-    padding: 7px 10px;
+    padding: 6px 10px;
     background: linear-gradient(180deg, rgba(20, 61, 41, 0.06), rgba(214, 169, 75, 0.15));
     border-top: 1px solid rgba(154, 111, 34, 0.42);
     display: flex;
     flex-direction: column;
     gap: 2px;
+    height: 58px;
+    justify-content: center;
+    overflow: hidden;
   }
   .portrait-plaque-main {
     font-family: 'Cinzel', Georgia, serif;
-    font-size: clamp(9.5px, 2.4vw, 11px);
+    font-size: clamp(10.5px, 2.8vw, 12px);
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     color: var(--augusta-forest);
     text-transform: uppercase;
-    text-wrap: balance;
+    white-space: nowrap;
   }
   .portrait-plaque-hint {
     font-family: 'Lora', Georgia, serif;
-    font-size: 11px;
+    font-size: clamp(10.5px, 2.7vw, 11.6px);
     font-style: italic;
     color: var(--muted-ink);
+    line-height: 1.28;
+  }
+  .photo-deck-controls {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    position: relative;
+    z-index: 32;
+  }
+  .deck-nav-btn {
+    appearance: none;
+    width: 34px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(154, 111, 34, 0.55);
+    background: rgba(250, 245, 232, 0.9);
+    color: var(--augusta-forest);
+    font-family: Georgia, serif;
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(20, 38, 26, 0.1);
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease;
+  }
+  .deck-nav-btn:hover {
+    background: #FFFDF8;
+    border-color: var(--augusta-forest);
+    transform: translateY(-1px);
+  }
+  .deck-nav-btn:active {
+    transform: scale(0.92);
+  }
+  .deck-nav-btn:focus-visible {
+    outline: 2px solid var(--augusta-forest);
+    outline-offset: 2px;
+  }
+  .deck-status-pill {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 9.8px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(214, 169, 75, 0.12);
+    border: 1px solid rgba(154, 111, 34, 0.28);
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   /* Editorial Invitation Prose */
@@ -1822,11 +1985,11 @@
 
 
   /* ── Bulletproof iOS Safari / Mobile Chrome Anti-Blue-Highlight & Long-Press Lock ── */
-  button, canvas, .e5-wax-btn, .portrait-frame-btn, .stew-pot-btn, .stew-vignette,
+  button, canvas, .e5-wax-btn, .photo-deck-stage, .photo-card, .deck-nav-btn, .stew-pot-btn, .stew-vignette,
   .golf-scene-strip, .frosty-hit-btn, .pill-btn, .dock-btn {
     -webkit-tap-highlight-color: transparent;
   }
-  .stew-vignette, .stew-pot-btn, .stew-canvas,
+  .photo-deck-stage, .photo-card, .photo-mat, .stew-vignette, .stew-pot-btn, .stew-canvas,
   .golf-scene-strip, .golf-canvas, .frosty-hit-btn {
     -webkit-user-select: none;
     user-select: none;
@@ -2057,16 +2220,118 @@
           <span class="gold-rule-line"></span>
         </div>
 
-        <!-- David & Rachel Golf Caricature Duo -->
-        <button type="button" class="portrait-frame-btn" id="openLightboxBtn" aria-label="View David and Rachel Selkirk Champions golf caricature full size">
-          <div class="portrait-mat">
-            <img data-asset="caricature" alt="Cartoon golf caricature of 2026 Sonnyside Champions David and Rachel Selkirk in herringbone tweed Masters jackets with golf clubs and the red Sonnyside bucket" class="portrait-img" />
-            <div class="portrait-plaque">
-              <span class="portrait-plaque-main">2026 Reigning Champions &middot; David&nbsp;&amp;&nbsp;Rachel&nbsp;Selkirk</span>
-              <span class="portrait-plaque-hint">Tap portrait to admire up close</span>
+        <!-- Physical Stacked Photo-Flip Deck (All 7 Sonnyside Teams, Referees & Family) -->
+        <div class="photo-deck-wrap" id="photoDeckWrap" aria-label="Sonnyside Champions Dinner team portrait stack">
+          <div class="photo-deck-stage" id="photoDeckStage" role="button" tabindex="0" aria-label="Tap or swipe photo stack to flip through all 7 Sonnyside team portraits">
+            <!-- Invisible sizer keeps exact 4:3 + plaque height with zero layout shift -->
+            <div class="photo-deck-sizer" aria-hidden="true">
+              <div class="photo-mat">
+                <div class="portrait-img-box"></div>
+                <div class="portrait-plaque">
+                  <span class="portrait-plaque-main">Placeholder Team Plaque</span>
+                  <span class="portrait-plaque-hint">Placeholder warm subtitle note</span>
+                </div>
+              </div>
             </div>
+
+            <figure class="photo-card is-top" data-card-idx="0">
+              <div class="photo-mat">
+                <div class="portrait-img-box">
+                  <img data-asset="team01" alt="1st Place Champions David and Rachel Selkirk in festive 1920s golf attire with the crimson Sonnyside bucket" class="portrait-img" draggable="false" />
+                  <span class="photo-rank-ribbon is-gold">1st Place</span>
+                </div>
+                <figcaption class="portrait-plaque">
+                  <span class="portrait-plaque-main">David&nbsp;&amp;&nbsp;Rachel&nbsp;Selkirk</span>
+                  <span class="portrait-plaque-hint">2026 Champions, ice-cold under pressure</span>
+                </figcaption>
+              </div>
+            </figure>
+
+            <figure class="photo-card" data-card-idx="1">
+              <div class="photo-mat">
+                <div class="portrait-img-box">
+                  <img data-asset="team02" alt="2nd Place team Neil and Brenda in festive 1920s Christmas golf attire in snowy Fairmont" class="portrait-img" draggable="false" />
+                  <span class="photo-rank-ribbon">2nd Place</span>
+                </div>
+                <figcaption class="portrait-plaque">
+                  <span class="portrait-plaque-main">Neil&nbsp;&amp;&nbsp;Brenda</span>
+                  <span class="portrait-plaque-hint">Silver finishers, right on the Champions&rsquo; heels</span>
+                </figcaption>
+              </div>
+            </figure>
+
+            <figure class="photo-card" data-card-idx="2">
+              <div class="photo-mat">
+                <div class="portrait-img-box">
+                  <img data-asset="team03" alt="3rd Place junior team Wesley and Paige with teal dragon in festive Christmas golf attire" class="portrait-img" draggable="false" />
+                  <span class="photo-rank-ribbon">3rd Place</span>
+                </div>
+                <figcaption class="portrait-plaque">
+                  <span class="portrait-plaque-main">Wesley&nbsp;&amp;&nbsp;Paige</span>
+                  <span class="portrait-plaque-hint">Junior podium stars with fearless short games</span>
+                </figcaption>
+              </div>
+            </figure>
+
+            <figure class="photo-card" data-card-idx="3">
+              <div class="photo-mat">
+                <div class="portrait-img-box">
+                  <img data-asset="team04" alt="4th Place team Tricia and Gerry in vintage Christmas golf attire in snowy Fairmont" class="portrait-img" draggable="false" />
+                  <span class="photo-rank-ribbon">4th Place</span>
+                </div>
+                <figcaption class="portrait-plaque">
+                  <span class="portrait-plaque-main">Tricia&nbsp;&amp;&nbsp;Gerry</span>
+                  <span class="portrait-plaque-hint">Style points, grit, and plenty of laughs</span>
+                </figcaption>
+              </div>
+            </figure>
+
+            <figure class="photo-card" data-card-idx="4">
+              <div class="photo-mat">
+                <div class="portrait-img-box">
+                  <img data-asset="team05" alt="Last Place team Roxanne and Markus looking comically sad with aprons and wooden spoons after quintuple overtime" class="portrait-img" draggable="false" />
+                  <span class="photo-rank-ribbon is-crimson">Last Place</span>
+                </div>
+                <figcaption class="portrait-plaque">
+                  <span class="portrait-plaque-main">Roxanne&nbsp;&amp;&nbsp;Markus</span>
+                  <span class="portrait-plaque-hint">Choked in 5OT, promoted straight to apron duty</span>
+                </figcaption>
+              </div>
+            </figure>
+
+            <figure class="photo-card" data-card-idx="5">
+              <div class="photo-mat">
+                <div class="portrait-img-box">
+                  <img data-asset="team06" alt="Bonus Team Lily and Barclay wearing tartan golf caps with whistles as the official tournament referees" class="portrait-img" draggable="false" />
+                  <span class="photo-rank-ribbon is-gold">Referees</span>
+                </div>
+                <figcaption class="portrait-plaque">
+                  <span class="portrait-plaque-main">Lily&nbsp;&amp;&nbsp;Barclay</span>
+                  <span class="portrait-plaque-hint">Official referees, keeping the whole field honest</span>
+                </figcaption>
+              </div>
+            </figure>
+
+            <figure class="photo-card" data-card-idx="6">
+              <div class="photo-mat">
+                <div class="portrait-img-box">
+                  <img data-asset="team07" alt="All twelve Selkirk family members gathered together in their Christmas golf outfits as one big happy family" class="portrait-img" draggable="false" />
+                  <span class="photo-rank-ribbon">All 12</span>
+                </div>
+                <figcaption class="portrait-plaque">
+                  <span class="portrait-plaque-main">One Big Happy Family</span>
+                  <span class="portrait-plaque-hint">All twelve together for Christmas Eve in Fairmont</span>
+                </figcaption>
+              </div>
+            </figure>
           </div>
-        </button>
+
+          <div class="photo-deck-controls">
+            <button type="button" class="deck-nav-btn" id="deckPrevBtn" aria-label="Previous team portrait">&lsaquo;</button>
+            <span class="deck-status-pill" id="deckStatusPill" aria-live="polite">Tap photo to flip &middot; 1 / 7</span>
+            <button type="button" class="deck-nav-btn" id="deckNextBtn" aria-label="Next team portrait">&rsaquo;</button>
+          </div>
+        </div>
 
         <p class="invite-prose">
           In recognition of your distinguished play and fine sportsmanship at the <strong>Easter Cup of 2026</strong>, it is our pleasure to invite you to gather at the table for the inaugural <strong>Sonnyside Champions Dinner</strong>.
@@ -2153,15 +2418,6 @@
   </section>
 </main>
 
-<!-- Full-Size Caricature Lightbox -->
-<div class="lightbox" id="portraitLightbox" role="dialog" aria-modal="true" aria-label="David and Rachel Selkirk Champions Golf Caricature">
-  <div class="lightbox-card">
-    <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="Close portrait view">&times;</button>
-    <img data-asset="caricature" alt="David and Rachel Selkirk in their 2026 Sonnyside Champions tweed golf attire" />
-    <p class="lightbox-caption">2026 Sonnyside Champions &middot; David &amp; Rachel Selkirk &middot; German Precision Edition</p>
-  </div>
-</div>
-
 <!-- Template for the miniature 3D folding panels during trifold unfold -->
 <template id="miniCardTemplate">
   <div class="mini-card">
@@ -2194,7 +2450,14 @@
 
   const ASSETS = {
     wax: "./assets/wax-seal.webp",
-    caricature: "./assets/caricature.webp",
+    caricature: "./assets/team-01.webp",
+    team01: "./assets/team-01.webp",
+    team02: "./assets/team-02.webp",
+    team03: "./assets/team-03.webp",
+    team04: "./assets/team-04.webp",
+    team05: "./assets/team-05.webp",
+    team06: "./assets/team-06.webp",
+    team07: "./assets/team-07.webp",
     crest: "./assets/crest.webp",
     snowmanBody: "./assets/snowman-body.webp",
     snowmanClub: "./assets/snowman-club.webp",
@@ -3605,15 +3868,240 @@
     }, 340);
   }
 
-  // Portrait Lightbox
-  const lightbox = document.getElementById('portraitLightbox');
-  const openLbBtn = document.getElementById('openLightboxBtn');
-  const closeLbBtn = document.getElementById('closeLightboxBtn');
-  function closeLightbox() { lightbox.classList.remove('is-open'); }
-  openLbBtn.addEventListener('click', () => lightbox.classList.add('is-open'));
-  closeLbBtn.addEventListener('click', closeLightbox);
-  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+  // Tactile Physical Stacked Photo-Flip Deck (All 7 Sonnyside Teams & Family)
+  function playCardFlip() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.14);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const env = Math.sin(Math.PI * Math.min(1, t * 1.15)) * Math.pow(1 - t, 1.35);
+      data[i] = (Math.random() * 2 - 1) * env * 0.34;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1650, now);
+    bp.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+    bp.Q.setValueAtTime(1.1, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.28, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    src.connect(bp).connect(gain).connect(ctx.destination);
+    src.start(now);
+  }
+
+  (function initPhotoDeck() {
+    const stage = document.getElementById('photoDeckStage');
+    const prevBtn = document.getElementById('deckPrevBtn');
+    const nextBtn = document.getElementById('deckNextBtn');
+    const statusPill = document.getElementById('deckStatusPill');
+    if (!stage) return;
+
+    const cards = Array.from(stage.querySelectorAll('.photo-card'));
+    const total = cards.length;
+    let currentIdx = 0;
+    let isFlipping = false;
+    let hasFlippedOnce = false;
+
+    const POSES = [
+      { z: 30, tx: 0,  ty: 0,  rot: 0,    sc: 1,     op: 1 },
+      { z: 25, tx: 8,  ty: 7,  rot: 2.7,  sc: 0.985, op: 1 },
+      { z: 20, tx: -8, ty: 11, rot: -2.5, sc: 0.97,  op: 0.98 },
+      { z: 15, tx: 5,  ty: 14, rot: 1.3,  sc: 0.955, op: 0.9 }
+    ];
+
+    function updateStatus() {
+      if (!statusPill) return;
+      const prefix = hasFlippedOnce ? 'Swipe or tap' : 'Tap photo to flip';
+      statusPill.textContent = prefix + ' \u00B7 ' + (currentIdx + 1) + ' / ' + total;
+    }
+
+    function layoutStack(skipCard) {
+      cards.forEach((card, idx) => {
+        if (card === skipCard) return;
+        const depth = (idx - currentIdx + total) % total;
+        card.classList.toggle('is-top', depth === 0);
+        card.setAttribute('aria-hidden', depth === 0 ? 'false' : 'true');
+        if (depth < POSES.length) {
+          const p = POSES[depth];
+          card.style.zIndex = String(p.z);
+          card.style.transform = 'translate3d(' + p.tx + 'px,' + p.ty + 'px,0) rotate(' + p.rot + 'deg) scale(' + p.sc + ')';
+          card.style.opacity = String(p.op);
+        } else {
+          card.style.zIndex = String(10 - depth);
+          card.style.transform = 'translate3d(-2px,13px,0) rotate(-0.8deg) scale(0.94)';
+          card.style.opacity = '0';
+        }
+      });
+      updateStatus();
+    }
+
+    function flipNext(dir) {
+      if (isFlipping) return;
+      hasFlippedOnce = true;
+      const outgoing = cards[currentIdx];
+      currentIdx = (currentIdx + 1) % total;
+      playCardFlip();
+
+      if (prefersReduced()) {
+        layoutStack(null);
+        return;
+      }
+
+      isFlipping = true;
+      const peelCls = dir === 'left' ? 'is-peeling-left' : 'is-peeling-right';
+      outgoing.classList.remove('is-top', 'is-dragging');
+      outgoing.classList.add(peelCls);
+      layoutStack(outgoing);
+
+      window.setTimeout(() => {
+        outgoing.classList.remove(peelCls);
+        outgoing.classList.add('is-tucking-back');
+      }, 240);
+
+      window.setTimeout(() => {
+        outgoing.classList.remove('is-tucking-back');
+        layoutStack(null);
+        isFlipping = false;
+      }, 520);
+    }
+
+    function flipPrev(dir) {
+      if (isFlipping) return;
+      hasFlippedOnce = true;
+      currentIdx = (currentIdx - 1 + total) % total;
+      const incoming = cards[currentIdx];
+      playCardFlip();
+
+      if (prefersReduced()) {
+        layoutStack(null);
+        return;
+      }
+
+      isFlipping = true;
+      const pullCls = dir === 'right' ? 'is-pulling-in-right' : 'is-pulling-in-left';
+      incoming.classList.add(pullCls);
+      void incoming.offsetWidth;
+      layoutStack(incoming);
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          incoming.classList.remove(pullCls);
+          layoutStack(null);
+        });
+      });
+
+      window.setTimeout(() => {
+        isFlipping = false;
+      }, 450);
+    }
+
+    // Prevent iOS long-press image callout / blue highlight on the stacked deck
+    stage.addEventListener('contextmenu', (e) => e.preventDefault());
+    stage.addEventListener('selectstart', (e) => e.preventDefault());
+
+    // Direct-manipulation touch/pointer drag + tap to flip physically
+    let startX = 0;
+    let startY = 0;
+    let dragX = 0;
+    let tracking = false;
+    let lockedAxis = null; // 'x' or 'y'
+    let suppressClick = false;
+
+    function onStart(clientX, clientY) {
+      if (isFlipping) return;
+      tracking = true;
+      lockedAxis = null;
+      startX = clientX;
+      startY = clientY;
+      dragX = 0;
+    }
+
+    function onMove(clientX, clientY, ev) {
+      if (!tracking) return;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (!lockedAxis) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          lockedAxis = 'x';
+        } else if (Math.abs(dy) > 10) {
+          lockedAxis = 'y';
+          tracking = false;
+          return;
+        } else {
+          return;
+        }
+      }
+      if (lockedAxis === 'x') {
+        if (ev && ev.cancelable) ev.preventDefault();
+        dragX = dx;
+        const topCard = cards[currentIdx];
+        if (topCard) {
+          topCard.classList.add('is-dragging');
+          const rot = Math.max(-14, Math.min(14, dx * 0.055));
+          const lift = -Math.min(16, Math.abs(dx) * 0.08);
+          topCard.style.transform = 'translate3d(' + (dx * 0.72) + 'px,' + lift + 'px,0) rotate(' + rot + 'deg) scale(1.015)';
+        }
+      }
+    }
+
+    function onEnd() {
+      if (!tracking) return;
+      tracking = false;
+      const topCard = cards[currentIdx];
+      if (topCard) topCard.classList.remove('is-dragging');
+
+      if (lockedAxis === 'x') {
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 260);
+        if (dragX < -38) {
+          flipNext('left');
+        } else if (dragX > 38) {
+          flipNext('right');
+        } else {
+          layoutStack(null);
+        }
+      }
+      lockedAxis = null;
+      dragX = 0;
+    }
+
+    stage.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      onStart(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    stage.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+    }, { passive: false });
+    stage.addEventListener('touchend', onEnd, { passive: true });
+    stage.addEventListener('touchcancel', onEnd, { passive: true });
+
+    stage.addEventListener('click', () => {
+      if (suppressClick) return;
+      flipNext('right');
+    });
+
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        flipNext('right');
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        flipPrev('left');
+      }
+    });
+
+    if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); flipPrev('left'); });
+    if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); flipNext('right'); });
+
+    layoutStack(null);
+  })();
 
   // 1-Tap Christmas Eve Calendar (.ics) Download
   document.getElementById('calendarBtn').addEventListener('click', () => {
