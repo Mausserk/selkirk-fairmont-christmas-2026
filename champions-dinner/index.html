@@ -1795,6 +1795,26 @@
     color: #FFF8E6;
   }
 
+
+  /* ── Bulletproof iOS Safari / Mobile Chrome Anti-Blue-Highlight & Long-Press Lock ── */
+  button, canvas, .e5-wax-btn, .portrait-frame-btn, .stew-pot-btn, .stew-vignette,
+  .golf-scene-strip, .frosty-hit-btn, .pill-btn, .dock-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stew-vignette, .stew-pot-btn, .stew-canvas,
+  .golf-scene-strip, .golf-canvas, .frosty-hit-btn {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+  body.is-charging-golf,
+  body.is-charging-golf * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+
   /* ── Reduced Motion Guardrail ── */
   @media (prefers-reduced-motion: reduce) {
     .mote, .snowflake, .eq-bars i, .e5-aura, .e5-wax-ring, .e5-prompt-dot, .e5-env-anchor.is-arriving {
@@ -2361,6 +2381,8 @@
     for (let i = 0; i < 24; i++) steam.push(spawnSteam(true, false));
     for (let i = 0; i < 16; i++) sparks.push(spawnSpark(true, false));
 
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    btn.addEventListener('selectstart', (e) => e.preventDefault());
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (e.detail > 0) btn.blur();
@@ -2737,19 +2759,24 @@
     }
 
     function beginCharge(e) {
-      if (e) e.preventDefault();
+      if (e && e.cancelable) e.preventDefault();
+      if (window.getSelection) {
+        try { window.getSelection().removeAllRanges(); } catch (_) {}
+      }
       if (gameState === 'flying' || gameState === 'swinging') return;
       if (gameState === 'settled' || gameState === 'scored') {
         resetBall();
       }
+      document.body.classList.add('is-charging-golf');
       gameState = 'charging';
       charge = 0.05;
       chargeDir = 1;
     }
 
     function releaseSwing(e) {
-      if (e) e.preventDefault();
+      document.body.classList.remove('is-charging-golf');
       if (gameState !== 'charging') return;
+      if (e && e.cancelable) e.preventDefault();
       gameState = 'swinging';
       swingStartAngle = clubAngle;
       swingElapsed = 0;
@@ -2782,13 +2809,25 @@
       obs.observe(arenaWrap);
     }
 
-    // Precise Frosty-only pointer binding (never triggers on empty snow or bucket!)
+    // Precise Frosty-only pointer + iOS non-passive touchstart lock (eliminates blue long-press highlight!)
+    frostyBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    frostyBtn.addEventListener('selectstart', (e) => e.preventDefault());
+    arenaWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+    frostyBtn.addEventListener('touchstart', (e) => {
+      if (e.cancelable) e.preventDefault();
+      dismissFrostyBubble();
+      if (gameState !== 'charging') beginCharge(e);
+    }, { passive: false });
     frostyBtn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return; // handled cleanly by non-passive touchstart above
       dismissFrostyBubble();
       beginCharge(e);
     });
+    window.addEventListener('touchend', releaseSwing, { passive: false });
+    window.addEventListener('touchcancel', releaseSwing);
     window.addEventListener('pointerup', releaseSwing);
     window.addEventListener('pointercancel', releaseSwing);
+    window.addEventListener('blur', releaseSwing);
 
     function collideSegment(x1, y1, x2, y2, restitution, isMetal) {
       const dx = x2 - x1;
