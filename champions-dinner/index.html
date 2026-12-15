@@ -957,7 +957,8 @@
     background-position: center;
     color: var(--espresso-ink);
     border-radius: 4px;
-    padding: clamp(24px, 4.8vw, 44px) clamp(26px, 5.4vw, 48px) clamp(24px, 4vw, 34px);
+    --sheet-pad-x: clamp(26px, 5.4vw, 48px);
+    padding: clamp(24px, 4.8vw, 44px) var(--sheet-pad-x) clamp(24px, 4vw, 34px);
     box-shadow:
       0 32px 80px rgba(0, 0, 0, 0.72),
       0 10px 26px rgba(0, 0, 0, 0.48),
@@ -1267,12 +1268,74 @@
     hyphens: none;
     -webkit-hyphens: none;
   }
-  /* Living Simmering Stew Pot Inside Secret Menu */
+  /* Secret Menu Easter Egg — Hidden Until Bucket Sink, Then Blooms Open! */
+  .secret-egg-shell {
+    width: 100%;
+    max-width: 458px;
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin: 0;
+    transition: grid-template-rows 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease, margin 0.5s ease;
+  }
+  .secret-egg-shell.is-unlocked {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin: 6px 0 12px;
+  }
+  .secret-egg-clip {
+    overflow: hidden;
+  }
+  .secret-egg-card {
+    border: 1.5px solid rgba(154, 111, 34, 0.68);
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(214, 169, 75, 0.12) 0%, rgba(140, 26, 38, 0.045) 100%);
+    padding: 14px 16px 12px;
+    text-align: center;
+    box-shadow: inset 0 0 28px rgba(214, 169, 75, 0.12);
+  }
+  .secret-egg-badge {
+    display: inline-block;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 9.8px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--wax-crimson);
+    background: rgba(140, 26, 38, 0.08);
+    border: 1px solid rgba(140, 26, 38, 0.25);
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 8px;
+  }
+  .secret-egg-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: clamp(14px, 3.6vw, 17px);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--augusta-forest);
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+  .secret-egg-prose {
+    font-size: 13.6px;
+    line-height: 1.62;
+    color: var(--espresso-ink);
+    margin: 0 0 4px;
+    text-align: justify;
+    text-align-last: left;
+    hyphens: none;
+    -webkit-hyphens: none;
+  }
+
+  /* Giant Zero-Whitespace Living Simmering Stew Pot */
   .stew-vignette {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2px 12px 14px;
+    width: 100%;
+    padding: 0;
+    margin-top: -6px;
   }
   .stew-pot-btn {
     appearance: none;
@@ -1281,8 +1344,8 @@
     padding: 0;
     cursor: pointer;
     position: relative;
-    width: 176px;
-    height: 162px;
+    width: min(320px, 100%);
+    aspect-ratio: 320 / 268;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1290,22 +1353,22 @@
     touch-action: manipulation;
     transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .stew-pot-btn:hover { transform: scale(1.03); }
+  .stew-pot-btn:hover { transform: scale(1.02); }
   .stew-pot-btn:active { transform: scale(0.97); }
   .stew-pot-btn:focus-visible { outline: 2px solid var(--augusta-forest); outline-offset: 2px; }
   .stew-canvas {
     display: block;
-    width: 176px;
-    height: 162px;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
   }
   .stew-whisper-caption {
-    margin-top: 4px;
+    margin-top: -2px;
     font-family: 'Lora', Georgia, serif;
-    font-size: 11.2px;
+    font-size: 11.5px;
     font-style: italic;
     color: var(--muted-ink);
-    opacity: 0.85;
+    opacity: 0.88;
   }
 
   .hosts-note {
@@ -1584,8 +1647,8 @@
   /* ── Seamless Borderless Snowman & Bucket Scene (Hidden Playable Physics Game!) ── */
   .golf-scene-strip {
     position: relative;
-    width: calc(100% + clamp(16px, 4vw, 44px));
-    margin: 4px calc(clamp(16px, 4vw, 44px) * -0.5) 2px;
+    width: calc(100% + (var(--sheet-pad-x) - 18px) * 2);
+    margin: 2px calc((var(--sheet-pad-x) - 18px) * -1) 2px;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -1596,7 +1659,7 @@
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 440 / 206;
+    aspect-ratio: 460 / 216;
     touch-action: none;
     background: transparent;
   }
@@ -1871,34 +1934,7 @@
           Throughout the tournament, reigning Champions <strong>David &amp; Rachel Selkirk</strong> stayed ice-cold and dead-accurate under sudden-death pressure. Grandpa Dave&rsquo;s legendary final shot, in particular, was struck with such unmistakable <strong>German precision</strong> that our Champions have chosen a celebratory <strong>German-themed culinary experience</strong> for Christmas Eve.
         </p>
 
-        <!-- Interactive Whimsical Secret Menu Teaser -->
-        <div class="german-teaser-card" id="teaserCard">
-          <button type="button" class="german-teaser-trigger" id="teaserToggleBtn" aria-expanded="false" aria-controls="teaserBody">
-            <span class="teaser-left">
-              <img data-asset="wax" alt="" class="teaser-mini-seal" aria-hidden="true" />
-              <span>
-                <span class="teaser-label">A Secret Menu Awaits &middot; Peek&nbsp;Inside</span>
-                <span class="teaser-sub">Tap for a little Christmas Eve whisper from the kitchen</span>
-              </span>
-            </span>
-            <svg class="teaser-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-          <div class="german-teaser-body" id="teaserBody">
-            <div class="german-teaser-inner">
-              <p class="german-teaser-text">
-                <strong>A Little Whisper from the Kitchen:</strong> We are keeping the full menu tucked under wraps until you take your seat on Christmas Eve, just to save a little holiday magic for the table. Let your appetite wander toward slow-braised Old-World comfort, crisp golden classics, sweet-and-sour Bavarian warmth, and cozy alpine strudel spice.
-              </p>
-              <div class="stew-vignette">
-                <button type="button" class="stew-pot-btn" id="stewPotBtn" aria-label="Tap to gently stir The Simmering Stew pot">
-                  <canvas class="stew-canvas" id="stewCanvas" width="352" height="324"></canvas>
-                </button>
-                <span class="stew-whisper-caption">Something good is simmering&hellip; tap the pot to stir</span>
-              </div>
-            </div>
-          </div>
-        </div>
+
 
         <p class="hosts-note">
           As the last-place team who famously choked under the pressure of <strong>quintuple overtime</strong>, <strong>Markus&nbsp;Selkirk &amp; Roxanne&nbsp;Kelly</strong> have earned the distinguished honor of humbly preparing and serving up this Christmas Eve feast.
@@ -1920,9 +1956,28 @@
           <p class="torchlight-footnote">
             <sup>*</sup><em>Alpine Advisory: Final timing and kitchen prep may shift gracefully should a last-minute Fairmont Torchlight Ski be announced.</em>
           </p>
-                    <!-- Seamless Snowman & Bucket Spot Art (Hidden Playable Physics Game) -->
+                    <!-- Hidden Secret Menu Easter Egg (Unlocks ONLY When You Sink the Golf Ball in the Red Bucket!) -->
+          <div class="secret-egg-shell" id="secretMenuEgg" aria-hidden="true">
+            <div class="secret-egg-clip">
+              <div class="secret-egg-card">
+                <span class="secret-egg-badge">Easter Egg Unlocked</span>
+                <h2 class="secret-egg-title">A Secret Menu Awaits</h2>
+                <p class="secret-egg-prose">
+                  <strong>A Little Whisper from the Kitchen:</strong> We are keeping the full menu tucked under wraps until you take your seat on Christmas Eve, just to save a little holiday magic for the table. Let your appetite wander toward slow-braised Old-World comfort, crisp golden classics, sweet-and-sour Bavarian warmth, and cozy alpine strudel spice.
+                </p>
+                <div class="stew-vignette">
+                  <button type="button" class="stew-pot-btn" id="stewPotBtn" aria-label="Tap to gently stir The Simmering Stew pot">
+                    <canvas class="stew-canvas" id="stewCanvas" width="640" height="536"></canvas>
+                  </button>
+                  <span class="stew-whisper-caption">Something good is simmering&hellip; tap the pot to stir</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seamless Full-Gold-Border Snowman & Watercolor Bucket Spot Art (Hidden Playable Physics Game) -->
           <div class="golf-scene-strip" id="golfArenaWrap" role="application" aria-label="Snowman and red Sonnyside bucket illustration; press and hold the snowman to swing at the wiffle ball">
-            <canvas class="golf-canvas" id="golfCanvas" width="440" height="206"></canvas>
+            <canvas class="golf-canvas" id="golfCanvas" width="460" height="216"></canvas>
             <div class="golf-toast" id="golfToast" aria-live="polite"></div>
           </div>
           <div class="motto-footer">FAMILIA &middot; RISUS &middot; SEMPER</div>
@@ -2000,7 +2055,10 @@
     stewPot: "./assets/stew-pot.webp",
     stewBroth: "./assets/stew-broth.webp",
     stewSpoon: "./assets/stew-spoon.webp",
-    stewGhost: "./assets/stew-ghost.webp"
+    stewGhost: "./assets/stew-ghost.webp",
+    bucketBack: "./assets/bucket-back.webp",
+    bucketFront: "./assets/bucket-front.webp",
+    wiffleBall: "./assets/wiffle-ball.webp"
   };
   const SOUNDTRACK_URI = "./assets/sonnyside-supper.mp3";
   function hydrateAssets(root) {
@@ -2152,8 +2210,8 @@
     const btn = document.getElementById('stewPotBtn');
     if (!canvas || !btn) return;
     const ctx = canvas.getContext('2d');
-    const W = 176;
-    const H = 162;
+    const W = 320;
+    const H = 268;
 
     const potImg = new Image(); potImg.src = ASSETS.stewPot;
     const brothImg = new Image(); brothImg.src = ASSETS.stewBroth;
@@ -2175,7 +2233,7 @@
         y: 0.42 + (Math.random() - 0.5) * 0.05,
         vx: (Math.random() - 0.5) * 0.045,
         vy: -(0.11 + Math.random() * 0.07) * (boosted ? 1.25 : 1),
-        r: 10 + Math.random() * 11,
+        r: 17 + Math.random() * 18,
         age: randomAge ? Math.random() * life : 0,
         life: life,
         phase: Math.random() * Math.PI * 2
@@ -2188,7 +2246,7 @@
         y: 0.41 + (Math.random() - 0.5) * 0.08,
         vx: (Math.random() - 0.5) * 0.05,
         vy: -(0.12 + Math.random() * 0.08) * (boosted ? 1.35 : 1),
-        r: 1.5 + Math.random() * 2.2,
+        r: 2.2 + Math.random() * 3.0,
         age: randomAge ? Math.random() * life : 0,
         life: life,
         phase: Math.random() * Math.PI * 2
@@ -2207,9 +2265,9 @@
       for (let i = 0; i < 7; i++) sparks.push(spawnSpark(false, true));
     });
 
-    const potSize = 132;
+    const potSize = 250;
     const ox = (W - potSize) * 0.5;
-    const oy = H - potSize - 4;
+    const oy = H - potSize + 18;
     const P = (nx) => ox + nx * potSize;
     const T = (ny) => oy + ny * potSize;
 
@@ -2336,7 +2394,7 @@
           const prog = g.age / g.life;
           const alpha = Math.pow(Math.sin(prog * Math.PI), 1.5) * 0.24;
           if (alpha < 0.01) continue;
-          const sz = 24 * (0.85 + prog * 0.35);
+          const sz = 44 * (0.85 + prog * 0.35);
           ctx.save();
           ctx.globalAlpha = alpha;
           ctx.drawImage(ghostImg, P(g.x) - sz / 2, T(g.y) - sz / 2, sz, sz);
@@ -2362,8 +2420,7 @@
     requestAnimationFrame(tick);
   })();
 
-  // ── Seamless Borderless Snowman Bucket Golf 2D Physics Engine ──
-  // Looks like pure watercolor spot art at rest; press & hold the snowman to discover the hidden physics game!
+  // ── Seamless Gold-Border Snowman Bucket Golf 2D Physics Engine (Watercolor Art-Matched!) ──
   (function initBucketGolfGame() {
     const canvas = document.getElementById('golfCanvas');
     const arenaWrap = document.getElementById('golfArenaWrap');
@@ -2371,48 +2428,53 @@
     if (!canvas || !arenaWrap) return;
 
     const ctx = canvas.getContext('2d');
-    const W = 440;
-    const H = 206;
-    const GROUND_Y = 192;
-    const WALL_L = 8;
-    const WALL_R = W - 8;
+    const W = 460;
+    const H = 216;
+    const GROUND_Y = 196;
+    // Exact inner gold border edges of the Masters invitation!
+    const WALL_L = 1;
+    const WALL_R = W - 1;
     const CEIL_Y = 6;
     const GRAVITY = 720;
 
-    // Snowman nestled naturally in bottom-left corner
-    const SNOW_X = 6;
-    const SNOW_Y = 46;
-    const SNOW_W = 102;
-    const SNOW_H = 146;
+    // Snowman tucked cleanly near the left gold border
+    const SNOW_X = 2;
+    const SNOW_Y = 54;
+    const SNOW_W = 98;
+    const SNOW_H = 140;
     const PIVOT_X = SNOW_X + SNOW_W * 0.8623;
     const PIVOT_Y = SNOW_Y + SNOW_H * 0.3908;
 
-    // Red Bucket Golf bucket nestled naturally in bottom-right corner
-    const BKT_CX = 374;
-    const BKT_RIM_Y = 138;
-    const BKT_BASE_Y = GROUND_Y;
-    const BKT_RIM_L = BKT_CX - 30;
-    const BKT_RIM_R = BKT_CX + 30;
-    const BKT_BASE_L = BKT_CX - 23;
-    const BKT_BASE_R = BKT_CX + 23;
+    // Watercolor Red Bucket + Plaid Flag tucked cleanly near the right gold border
+    const BKT_DRAW_W = 108;
+    const BKT_DRAW_H = 136;
+    const BKT_DRAW_X = W - BKT_DRAW_W - 2; // 350 -> kisses right gold margin!
+    const BKT_DRAW_Y = 66;
+    const BKT_RIM_L = BKT_DRAW_X + BKT_DRAW_W * 0.158;  // 367.0
+    const BKT_RIM_R = BKT_DRAW_X + BKT_DRAW_W * 0.750;  // 431.0
+    const BKT_CX = (BKT_RIM_L + BKT_RIM_R) * 0.5;       // 399.0
+    const BKT_RIM_Y = BKT_DRAW_Y + BKT_DRAW_H * 0.441;  // 126.0
+    const BKT_BASE_L = BKT_DRAW_X + BKT_DRAW_W * 0.247; // 376.7
+    const BKT_BASE_R = BKT_DRAW_X + BKT_DRAW_W * 0.660; // 421.3
+    const BKT_BASE_Y = BKT_DRAW_Y + BKT_DRAW_H * 0.912; // 190.0
 
-    // Wiffle ball resting near the snowman's base
-    const TEE_X = 112;
-    const BALL_R = 8.2;
+    // Hand-inked watercolor wiffle golf ball perched near snowman's club
+    const TEE_X = 104;
+    const BALL_R = 9.2;
     const TEE_Y = GROUND_Y - BALL_R - 1;
 
-    const bodyImg = new Image();
-    bodyImg.src = ASSETS.snowmanBody;
-    const clubImg = new Image();
-    clubImg.src = ASSETS.snowmanClub;
+    const bodyImg = new Image(); bodyImg.src = ASSETS.snowmanBody;
+    const clubImg = new Image(); clubImg.src = ASSETS.snowmanClub;
+    const bucketBackImg = new Image(); bucketBackImg.src = ASSETS.bucketBack;
+    const bucketFrontImg = new Image(); bucketFrontImg.src = ASSETS.bucketFront;
+    const ballImg = new Image(); ballImg.src = ASSETS.wiffleBall;
 
     let shots = 0;
     let buckets = 0;
-    let discovered = false;
     let gameState = 'ready'; // 'ready' | 'charging' | 'swinging' | 'flying' | 'scored' | 'settled'
     let charge = 0;
     let chargeDir = 1;
-    let meterOpacity = 0; // Fades in ONLY while charging — completely invisible at rest!
+    let meterOpacity = 0;
     let clubAngle = 0.24;
     let swingStartAngle = 0.24;
     let swingElapsed = 0;
@@ -2441,7 +2503,7 @@
       toastEl.classList.toggle('is-win', Boolean(isWin));
       toastEl.classList.add('is-shown');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), isWin ? 3200 : 2100);
+      toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), isWin ? 3600 : 2100);
     }
 
     function playWhiffleHit(power) {
@@ -2500,15 +2562,15 @@
 
     function spawnBucketConfetti() {
       const colors = ['#D6A94B', '#B52635', '#1A5E3B', '#FFFFFF', '#F5E2B3'];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 30; i++) {
         const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.7;
-        const spd = 110 + Math.random() * 190;
+        const spd = 115 + Math.random() * 195;
         confetti.push({
-          x: BKT_CX + (Math.random() - 0.5) * 34,
+          x: BKT_CX + (Math.random() - 0.5) * 38,
           y: BKT_RIM_Y + 4,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          r: 2.5 + Math.random() * 3,
+          r: 2.6 + Math.random() * 3,
           color: colors[i % colors.length],
           life: 1.0,
           rot: Math.random() * Math.PI * 2,
@@ -2540,7 +2602,6 @@
       if (gameState === 'settled' || gameState === 'scored') {
         resetBall();
       }
-      discovered = true;
       gameState = 'charging';
       charge = 0.05;
       chargeDir = 1;
@@ -2593,11 +2654,9 @@
     function stepPhysics(dt) {
       idleClock += dt;
 
-      // Subtle mysterious power-arc visibility (ONLY appears while holding!)
       const targetMeterOp = gameState === 'charging' ? 1 : 0;
       meterOpacity += (targetMeterOp - meterOpacity) * Math.min(1, dt * (gameState === 'charging' ? 14 : 6));
 
-      // Gentle barely-there practice waggle every ~5.5s when idle so curious eyes spot it's alive
       if (gameState === 'ready' && !prefersReduced()) {
         const cycle = idleClock % 5.5;
         if (cycle < 0.75) {
@@ -2607,7 +2666,6 @@
         }
       }
 
-      // 1. Mysterious oscillating power charge while holding (no target markers!)
       if (gameState === 'charging') {
         charge += chargeDir * dt * 0.85;
         if (charge >= 1) { charge = 1; chargeDir = -1; }
@@ -2616,7 +2674,6 @@
         return;
       }
 
-      // 2. Contact-locked golf club swing through impact
       if (gameState === 'swinging') {
         swingElapsed += dt;
         const dur = 0.18;
@@ -2627,8 +2684,8 @@
 
         if (!hasImpacted && clubAngle >= 0.24) {
           hasImpacted = true;
-          const speed = 82 + swingLaunchPower * 655;
-          const launchRad = (58 - swingLaunchPower * 12) * Math.PI / 180;
+          const speed = 88 + swingLaunchPower * 695;
+          const launchRad = (59 - swingLaunchPower * 13) * Math.PI / 180;
           ball.vx = Math.cos(launchRad) * speed;
           ball.vy = -Math.sin(launchRad) * speed;
           ball.omega = speed * 0.045;
@@ -2643,7 +2700,6 @@
         clubAngle += (0.24 - clubAngle) * Math.min(1, dt * 6);
       }
 
-      // 3. Sub-stepped 2D physics (paper margins = walls, snowy bottom = ground)
       if (hasImpacted && (gameState === 'swinging' || gameState === 'flying' || gameState === 'scored')) {
         const subSteps = 8;
         const sdt = dt / subSteps;
@@ -2658,6 +2714,7 @@
           ball.y += ball.vy * sdt;
           ball.angle += ball.omega * sdt;
 
+          // Physical inner gold borders of the invitation!
           if (ball.x - BALL_R < WALL_L) {
             ball.x = WALL_L + BALL_R;
             const spd = Math.abs(ball.vx);
@@ -2672,7 +2729,7 @@
             ball.wallBounces++;
             if (spd > 40) playBounceClick(spd, false);
             if (ball.wallBounces === 1 && !ball.inBucket && spd > 130) {
-              showToast('Off the Margin!', false);
+              showToast('Off the Gold Border!', false);
             }
           }
 
@@ -2694,25 +2751,27 @@
               buckets++;
               playBucketWinSound();
               spawnBucketConfetti();
+              unlockSecretMenuEasterEgg();
               if (ball.wallBounces > 0) {
-                showToast('Bank Shot! German Precision!', true);
+                showToast('Bank Shot! Secret Menu Unlocked!', true);
               } else if (shots === 1) {
-                showToast('Hole in None! First Try!', true);
+                showToast('Hole in None! Secret Menu Unlocked!', true);
               } else {
-                showToast('In the Bucket! Dave Approves!', true);
+                showToast('In the Bucket! Secret Menu Unlocked!', true);
               }
             }
           }
 
-          if (ball.y + BALL_R > GROUND_Y) {
-            ball.y = GROUND_Y - BALL_R;
+          const floorY = ball.inBucket ? BKT_BASE_Y : GROUND_Y;
+          if (ball.y + BALL_R > floorY) {
+            ball.y = floorY - BALL_R;
             if (Math.abs(ball.vy) > 45) {
               playBounceClick(Math.abs(ball.vy), ball.inBucket);
-              ball.vy = -ball.vy * (ball.inBucket ? 0.36 : 0.54);
+              ball.vy = -ball.vy * (ball.inBucket ? 0.34 : 0.54);
               ball.vx *= 0.88;
             } else {
               ball.vy = 0;
-              ball.vx *= Math.pow(ball.inBucket ? 0.86 : 0.95, sdt * 60);
+              ball.vx *= Math.pow(ball.inBucket ? 0.84 : 0.95, sdt * 60);
               ball.omega = ball.vx / BALL_R;
             }
           }
@@ -2747,120 +2806,15 @@
       }
     }
 
-    function drawWiffleBall(x, y, r, rot) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, 1, 0, 0, r);
-      g.addColorStop(0, '#FFFFFF');
-      g.addColorStop(0.75, '#F2F0E6');
-      g.addColorStop(1, '#CFCBC0');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#2B352D';
-      ctx.lineWidth = 1.25;
-      ctx.stroke();
-      ctx.fillStyle = '#536056';
-      [[0, -3.6], [3.4, 1.4], [-3.4, 1.4], [0, 1.2]].forEach(([hx, hy]) => {
-        ctx.beginPath();
-        ctx.arc(hx, hy, 1.45, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.restore();
-    }
-
-    function drawBucketBack() {
-      ctx.save();
-      ctx.strokeStyle = '#9A6F22';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(BKT_CX + 18, BKT_RIM_Y + 4);
-      ctx.lineTo(BKT_CX + 18, BKT_RIM_Y - 38);
-      ctx.stroke();
-      ctx.fillStyle = '#D6A94B';
-      ctx.beginPath();
-      ctx.moveTo(BKT_CX + 18, BKT_RIM_Y - 38);
-      ctx.lineTo(BKT_CX + 40, BKT_RIM_Y - 30);
-      ctx.lineTo(BKT_CX + 18, BKT_RIM_Y - 22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#6A4910';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.fillStyle = '#4B0C14';
-      ctx.beginPath();
-      ctx.ellipse(BKT_CX, BKT_RIM_Y, 30, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#D83B4B';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawBucketFront() {
-      ctx.save();
-      const grad = ctx.createLinearGradient(BKT_RIM_L, BKT_RIM_Y, BKT_RIM_R, BKT_RIM_Y);
-      grad.addColorStop(0, '#8A1421');
-      grad.addColorStop(0.28, '#C82536');
-      grad.addColorStop(0.55, '#B01D2C');
-      grad.addColorStop(1, '#6E0E18');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(BKT_RIM_L, BKT_RIM_Y);
-      ctx.quadraticCurveTo(BKT_CX, BKT_RIM_Y + 8, BKT_RIM_R, BKT_RIM_Y);
-      ctx.lineTo(BKT_BASE_R, BKT_BASE_Y);
-      ctx.quadraticCurveTo(BKT_CX, BKT_BASE_Y + 5, BKT_BASE_L, BKT_BASE_Y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#4A0A11';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 226, 185, 0.28)';
-      ctx.lineWidth = 1;
-      [0.24, 0.34].forEach((f) => {
-        const y = BKT_RIM_Y + (BKT_BASE_Y - BKT_RIM_Y) * f;
-        const inset = f * 5;
-        ctx.beginPath();
-        ctx.moveTo(BKT_RIM_L + inset + 1, y);
-        ctx.quadraticCurveTo(BKT_CX, y + 4.5, BKT_RIM_R - inset - 1, y);
-        ctx.stroke();
-      });
-
-      ctx.strokeStyle = '#E8BE62';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(BKT_CX, BKT_RIM_Y + 31, 9.5, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = '#F7DF9E';
-      ctx.font = '700 11px Cinzel, Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('0', BKT_CX, BKT_RIM_Y + 31.5);
-
-      ctx.strokeStyle = '#E44A59';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(BKT_RIM_L, BKT_RIM_Y);
-      ctx.quadraticCurveTo(BKT_CX, BKT_RIM_Y + 8, BKT_RIM_R, BKT_RIM_Y);
-      ctx.stroke();
-      ctx.restore();
-    }
-
     function drawMysteryChargeMeter() {
       if (meterOpacity < 0.02) return;
-      // Sleek, unmarked curved brass swing arc hovering cleanly beside the snowman ONLY while holding!
       ctx.save();
       ctx.globalAlpha = meterOpacity;
-      const mx = 128;
-      const my = 74;
-      const mw = 130;
+      const mx = 122;
+      const my = 78;
+      const mw = 136;
       const mh = 7;
 
-      // Subtle ivory-and-gold capsule track (zero labels, zero target ticks — pure feel!)
       ctx.fillStyle = 'rgba(20, 61, 41, 0.14)';
       ctx.strokeStyle = 'rgba(154, 111, 34, 0.55)';
       ctx.lineWidth = 1;
@@ -2869,7 +2823,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Mysterious warm gold-to-crimson fill
       const fw = Math.max(4, mw * charge);
       const grad = ctx.createLinearGradient(mx, my, mx + mw, my);
       grad.addColorStop(0, '#C8A24A');
@@ -2891,24 +2844,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      // Soft watercolor snow shadow pools right under snowman & bucket only (zero harsh horizontal box line!)
-      const snowPoolL = ctx.createRadialGradient(64, GROUND_Y + 1, 6, 64, GROUND_Y + 1, 64);
-      snowPoolL.addColorStop(0, 'rgba(218, 232, 240, 0.72)');
-      snowPoolL.addColorStop(1, 'rgba(218, 232, 240, 0)');
-      ctx.fillStyle = snowPoolL;
-      ctx.beginPath();
-      ctx.ellipse(64, GROUND_Y + 1, 64, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      const snowPoolR = ctx.createRadialGradient(BKT_CX, GROUND_Y + 2, 4, BKT_CX, GROUND_Y + 2, 46);
-      snowPoolR.addColorStop(0, 'rgba(218, 232, 240, 0.72)');
-      snowPoolR.addColorStop(1, 'rgba(218, 232, 240, 0)');
-      ctx.fillStyle = snowPoolR;
-      ctx.beginPath();
-      ctx.ellipse(BKT_CX, GROUND_Y + 2, 46, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Flight trail dots (only while ball is in motion)
+      // Subtle flight trail dots
       ball.trail.forEach((pt) => {
         ctx.fillStyle = 'rgba(154, 111, 34, ' + (pt.a * 0.48) + ')';
         ctx.beginPath();
@@ -2916,12 +2852,12 @@
         ctx.fill();
       });
 
-      // Tiny red wooden golf tee
+      // Tiny hand-inked red wooden golf tee
       ctx.fillStyle = '#9E1E2B';
       ctx.fillRect(TEE_X - 1.5, GROUND_Y - 5, 3, 6);
       ctx.fillRect(TEE_X - 4, GROUND_Y - 6, 8, 2);
 
-      // Snowman watercolor body (bottom-left)
+      // Snowman watercolor body near left gold border
       if (bodyImg.complete && bodyImg.naturalWidth > 0) {
         ctx.drawImage(bodyImg, SNOW_X, SNOW_Y, SNOW_W, SNOW_H);
       }
@@ -2931,7 +2867,7 @@
         ctx.save();
         ctx.translate(PIVOT_X, PIVOT_Y);
         ctx.rotate(-clubAngle);
-        ctx.drawImage(clubImg, -32, -8.8, 64, 76);
+        ctx.drawImage(clubImg, -31, -8.5, 62, 73);
         ctx.restore();
       }
 
@@ -2941,28 +2877,42 @@
       ctx.strokeStyle = '#3C280C';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(PIVOT_X, PIVOT_Y, 3.1, 0, Math.PI * 2);
+      ctx.arc(PIVOT_X, PIVOT_Y, 3.0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
-      // Mysterious unmarked power meter (fades in ONLY while holding!)
+      // Mysterious unmarked charge meter (visible ONLY while holding!)
       drawMysteryChargeMeter();
 
-      // Red Bucket Back -> Wiffle Ball -> Red Bucket Front
-      drawBucketBack();
+      // 1. Watercolor Red Bucket + Plaid Flag BACK Layer (interior mouth + flag)
+      if (bucketBackImg.complete && bucketBackImg.naturalWidth > 0) {
+        ctx.drawImage(bucketBackImg, BKT_DRAW_X, BKT_DRAW_Y, BKT_DRAW_W, BKT_DRAW_H);
+      }
 
-      const hAbove = Math.max(0, GROUND_Y - (ball.y + BALL_R));
-      const shadScale = Math.max(0.25, 1 - hAbove / 190);
-      ctx.fillStyle = 'rgba(20, 42, 29, ' + (0.20 * shadScale) + ')';
-      ctx.beginPath();
-      ctx.ellipse(ball.x, GROUND_Y + 1, BALL_R * shadScale, 2.4 * shadScale, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // 2. Soft ground shadow + Hand-Inked Watercolor Wiffle Ball (spins naturally!)
+      if (!ball.inBucket) {
+        const hAbove = Math.max(0, GROUND_Y - (ball.y + BALL_R));
+        const shadScale = Math.max(0.25, 1 - hAbove / 190);
+        ctx.fillStyle = 'rgba(20, 42, 29, ' + (0.20 * shadScale) + ')';
+        ctx.beginPath();
+        ctx.ellipse(ball.x, GROUND_Y + 1, BALL_R * shadScale, 2.4 * shadScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (ballImg.complete && ballImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(ball.x, ball.y);
+        ctx.rotate(ball.angle);
+        ctx.drawImage(ballImg, -BALL_R, -BALL_R, BALL_R * 2, BALL_R * 2);
+        ctx.restore();
+      }
 
-      drawWiffleBall(ball.x, ball.y, BALL_R, ball.angle);
-      drawBucketFront();
+      // 3. Watercolor Red Bucket FRONT Layer (front lip + body drawn OVER ball so it drops cleanly INSIDE!)
+      if (bucketFrontImg.complete && bucketFrontImg.naturalWidth > 0) {
+        ctx.drawImage(bucketFrontImg, BKT_DRAW_X, BKT_DRAW_Y, BKT_DRAW_W, BKT_DRAW_H);
+      }
 
-      // Confetti burst on bucket sink
+      // 4. Confetti burst on bucket sink
       confetti.forEach((c) => {
         ctx.save();
         ctx.globalAlpha = Math.max(0, c.life);
@@ -3331,13 +3281,18 @@
   promptPillBtn.addEventListener('click', triggerOpen);
   document.getElementById('replayBtn').addEventListener('click', resetToSealed);
 
-  // Interactive "Classified German Menu" Teaser Toggle
-  const teaserCard = document.getElementById('teaserCard');
-  const teaserBtn = document.getElementById('teaserToggleBtn');
-  teaserBtn.addEventListener('click', () => {
-    const isOpen = teaserCard.classList.toggle('is-open');
-    teaserBtn.setAttribute('aria-expanded', String(isOpen));
-  });
+  // Secret Menu Easter Egg Unlock Helper
+  const secretMenuEgg = document.getElementById('secretMenuEgg');
+  let secretUnlocked = false;
+  function unlockSecretMenuEasterEgg() {
+    if (secretUnlocked || !secretMenuEgg) return;
+    secretUnlocked = true;
+    secretMenuEgg.classList.add('is-unlocked');
+    secretMenuEgg.setAttribute('aria-hidden', 'false');
+    setTimeout(() => {
+      secretMenuEgg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 340);
+  }
 
   // Portrait Lightbox
   const lightbox = document.getElementById('portraitLightbox');
