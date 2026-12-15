@@ -1364,6 +1364,132 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  .photo-deck-slot {
+    width: 100%;
+    max-width: 444px;
+    margin: 4px 0 20px;
+    display: flex;
+    justify-content: center;
+  }
+  .photo-deck-slot > .photo-deck-wrap {
+    margin: 0;
+  }
+
+  /* Full Viewport Zoomed Photo Stack Gallery */
+  .deck-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px 12px max(24px, env(safe-area-inset-bottom, 24px));
+    background: radial-gradient(75% 65% at 50% 45%, rgba(20, 48, 32, 0.9) 0%, rgba(6, 14, 9, 0.96) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+    transition: opacity 0.28s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .deck-lightbox.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .deck-lightbox-inner {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .photo-deck-wrap.is-expanded {
+    width: min(94vw, 660px);
+    max-width: min(94vw, 660px);
+    margin: 0;
+    transform-origin: center center;
+  }
+  .photo-deck-wrap.is-expanded .photo-mat {
+    padding: 8px;
+    box-shadow:
+      0 22px 54px rgba(0, 0, 0, 0.62),
+      0 6px 18px rgba(0, 0, 0, 0.36),
+      inset 0 0 0 1px rgba(20, 61, 41, 0.16);
+  }
+  .photo-deck-wrap.is-expanded .portrait-plaque {
+    height: 64px;
+    padding: 7px 12px;
+  }
+  .photo-deck-wrap.is-expanded .portrait-plaque-main {
+    font-size: clamp(12px, 3.4vw, 15px);
+  }
+  .photo-deck-wrap.is-expanded .portrait-plaque-hint {
+    font-size: clamp(11.5px, 3.1vw, 13.5px);
+  }
+  .photo-deck-wrap.is-expanded .photo-rank-ribbon {
+    font-size: 10px;
+    padding: 4px 11px;
+  }
+  .photo-deck-wrap.is-expanded .deck-status-pill {
+    color: #FAF0D7;
+    background: rgba(16, 38, 25, 0.88);
+    border-color: rgba(214, 169, 75, 0.52);
+    font-size: 10.5px;
+  }
+  .photo-deck-wrap.is-expanded .deck-nav-btn {
+    width: 38px;
+    height: 34px;
+    background: rgba(16, 38, 25, 0.9);
+    color: #FAF0D7;
+    border-color: rgba(214, 169, 75, 0.56);
+    font-size: 18px;
+  }
+  .photo-deck-wrap.is-expanded .deck-nav-btn:hover {
+    background: rgba(24, 58, 38, 0.96);
+    border-color: #F5E2B3;
+  }
+  .deck-back-btn {
+    appearance: none;
+    border: 1px solid rgba(214, 169, 75, 0.65);
+    background: rgba(16, 38, 25, 0.92);
+    color: #FAF0D7;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 22px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, border-color 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .deck-back-btn:hover {
+    background: rgba(24, 58, 38, 0.96);
+    border-color: #F5E2B3;
+    transform: translateY(-1px);
+  }
+  .deck-back-btn:active {
+    transform: scale(0.96);
+  }
+  .deck-back-btn:focus-visible {
+    outline: 2px solid var(--gold-pale);
+    outline-offset: 2px;
+  }
+  .deck-back-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
 
   /* Editorial Invitation Prose */
   .invite-prose {
@@ -2278,8 +2404,9 @@
         </div>
 
         <!-- Physical Stacked Photo-Flip Deck (All 7 Sonnyside Teams, Referees & Family) -->
+        <div class="photo-deck-slot" id="photoDeckSlot">
         <div class="photo-deck-wrap" id="photoDeckWrap" aria-label="Sonnyside Champions Dinner team portrait stack">
-          <div class="photo-deck-stage" id="photoDeckStage" role="button" tabindex="0" aria-label="Tap or swipe photo stack to flip through all 7 Sonnyside team portraits">
+          <div class="photo-deck-stage" id="photoDeckStage" role="button" tabindex="0" aria-label="Tap photo stack to zoom larger, then tap or swipe to flip through all 7 Sonnyside portraits">
             <!-- Invisible sizer keeps exact 4:3 + plaque height with zero layout shift -->
             <div class="photo-deck-sizer" aria-hidden="true">
               <div class="photo-mat">
@@ -2385,9 +2512,10 @@
 
           <div class="photo-deck-controls">
             <button type="button" class="deck-nav-btn" id="deckPrevBtn" aria-label="Previous team portrait">&lsaquo;</button>
-            <span class="deck-status-pill" id="deckStatusPill" aria-live="polite">Tap photo to flip &middot; 1 / 7</span>
+            <span class="deck-status-pill" id="deckStatusPill" aria-live="polite">Tap photo to zoom &middot; 1 / 7</span>
             <button type="button" class="deck-nav-btn" id="deckNextBtn" aria-label="Next team portrait">&rsaquo;</button>
           </div>
+        </div>
         </div>
 
         <p class="invite-prose">
@@ -2473,6 +2601,18 @@
     </div>
   </section>
 </main>
+
+<!-- Full Viewport Zoomed Photo Stack Gallery -->
+<div class="deck-lightbox" id="deckLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Enlarged Sonnyside team portrait stack">
+  <div class="deck-lightbox-inner" id="deckLightboxInner"></div>
+  <button type="button" class="deck-back-btn" id="deckBackBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="19" y1="12" x2="5" y2="12"></line>
+      <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+    <span>Back to the Invitation</span>
+  </button>
+</div>
 
 <!-- Template for the miniature 3D folding panels during trifold unfold -->
 <template id="miniCardTemplate">
@@ -3957,17 +4097,22 @@
   }
 
   (function initPhotoDeck() {
+    const deckSlot = document.getElementById('photoDeckSlot');
+    const deckWrap = document.getElementById('photoDeckWrap');
     const stage = document.getElementById('photoDeckStage');
     const prevBtn = document.getElementById('deckPrevBtn');
     const nextBtn = document.getElementById('deckNextBtn');
     const statusPill = document.getElementById('deckStatusPill');
-    if (!stage) return;
+    const lightbox = document.getElementById('deckLightbox');
+    const lightboxInner = document.getElementById('deckLightboxInner');
+    const backBtn = document.getElementById('deckBackBtn');
+    if (!stage || !deckWrap || !deckSlot || !lightbox || !lightboxInner) return;
 
     const cards = Array.from(stage.querySelectorAll('.photo-card'));
     const total = cards.length;
     let currentIdx = 0;
     let isFlipping = false;
-    let hasFlippedOnce = false;
+    let isExpanded = false;
 
     const POSES = [
       { z: 30, tx: 0,  ty: 0,  rot: 0,    sc: 1,     op: 1 },
@@ -3978,7 +4123,7 @@
 
     function updateStatus() {
       if (!statusPill) return;
-      const prefix = hasFlippedOnce ? 'Swipe or tap' : 'Tap photo to flip';
+      const prefix = isExpanded ? 'Tap or swipe to flip' : 'Tap photo to zoom';
       statusPill.textContent = prefix + ' \u00B7 ' + (currentIdx + 1) + ' / ' + total;
     }
 
@@ -4002,9 +4147,74 @@
       updateStatus();
     }
 
+    function expandDeck() {
+      if (isExpanded || isFlipping) return;
+      const firstRect = deckWrap.getBoundingClientRect();
+      deckSlot.style.minHeight = Math.round(firstRect.height) + 'px';
+
+      isExpanded = true;
+      deckWrap.classList.add('is-expanded');
+      lightboxInner.appendChild(deckWrap);
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      updateStatus();
+      playPaperRustle(0.22, 1180);
+
+      if (!prefersReduced()) {
+        const lastRect = deckWrap.getBoundingClientRect();
+        if (lastRect.width > 0 && firstRect.width > 0) {
+          const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
+          const dy = (firstRect.top + firstRect.height / 2) - (lastRect.top + lastRect.height / 2);
+          const sc = firstRect.width / lastRect.width;
+          deckWrap.style.transition = 'none';
+          deckWrap.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sc + ')';
+          void deckWrap.offsetWidth;
+          deckWrap.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+          deckWrap.style.transform = 'translate3d(0,0,0) scale(1)';
+          window.setTimeout(() => {
+            deckWrap.style.transition = '';
+            deckWrap.style.transform = '';
+          }, 390);
+        }
+      }
+    }
+
+    function collapseDeck() {
+      if (!isExpanded) return;
+      const firstRect = deckWrap.getBoundingClientRect();
+
+      isExpanded = false;
+      deckWrap.classList.remove('is-expanded');
+      deckSlot.appendChild(deckWrap);
+      deckSlot.style.minHeight = '';
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      updateStatus();
+      playPaperRustle(0.18, 980);
+
+      if (!prefersReduced()) {
+        const lastRect = deckWrap.getBoundingClientRect();
+        if (lastRect.width > 0 && firstRect.width > 0) {
+          const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
+          const dy = (firstRect.top + firstRect.height / 2) - (lastRect.top + lastRect.height / 2);
+          const sc = firstRect.width / lastRect.width;
+          deckWrap.style.transition = 'none';
+          deckWrap.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sc + ')';
+          void deckWrap.offsetWidth;
+          deckWrap.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+          deckWrap.style.transform = 'translate3d(0,0,0) scale(1)';
+          window.setTimeout(() => {
+            deckWrap.style.transition = '';
+            deckWrap.style.transform = '';
+          }, 350);
+        }
+      }
+    }
+
     function flipNext(dir) {
       if (isFlipping) return;
-      hasFlippedOnce = true;
       const outgoing = cards[currentIdx];
       currentIdx = (currentIdx + 1) % total;
       playCardFlip();
@@ -4034,7 +4244,6 @@
 
     function flipPrev(dir) {
       if (isFlipping) return;
-      hasFlippedOnce = true;
       currentIdx = (currentIdx - 1 + total) % total;
       const incoming = cards[currentIdx];
       playCardFlip();
@@ -4066,7 +4275,7 @@
     stage.addEventListener('contextmenu', (e) => e.preventDefault());
     stage.addEventListener('selectstart', (e) => e.preventDefault());
 
-    // Direct-manipulation touch/pointer drag + tap to flip physically
+    // Direct-manipulation touch drag + first-tap zoom / subsequent-tap physical flip
     let startX = 0;
     let startY = 0;
     let dragX = 0;
@@ -4143,13 +4352,22 @@
     stage.addEventListener('touchend', onEnd, { passive: true });
     stage.addEventListener('touchcancel', onEnd, { passive: true });
 
+    // First click expands the whole stack bigger; subsequent clicks flip physically through the big stack!
     stage.addEventListener('click', () => {
       if (suppressClick) return;
-      flipNext('right');
+      if (!isExpanded) {
+        expandDeck();
+      } else {
+        flipNext('right');
+      }
     });
 
     stage.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!isExpanded) expandDeck();
+        else flipNext('right');
+      } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         flipNext('right');
       } else if (e.key === 'ArrowLeft') {
@@ -4160,6 +4378,13 @@
 
     if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); flipPrev('left'); });
     if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); flipNext('right'); });
+    if (backBtn) backBtn.addEventListener('click', (e) => { e.stopPropagation(); collapseDeck(); });
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target === lightboxInner) collapseDeck();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isExpanded) collapseDeck();
+    });
 
     layoutStack(null);
   })();
