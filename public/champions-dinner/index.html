@@ -1287,14 +1287,26 @@
     overflow: hidden;
   }
   .secret-egg-card {
+    position: relative;
+    overflow: hidden;
     border: 1.5px solid rgba(154, 111, 34, 0.68);
     border-radius: 10px;
     background: linear-gradient(180deg, rgba(214, 169, 75, 0.12) 0%, rgba(140, 26, 38, 0.045) 100%);
-    padding: 14px 16px 12px;
+    padding: 15px 16px 18px;
     text-align: center;
     box-shadow: inset 0 0 28px rgba(214, 169, 75, 0.12);
   }
+  .stew-steam-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
   .secret-egg-badge {
+    position: relative;
+    z-index: 2;
     display: inline-block;
     font-family: 'Cinzel', Georgia, serif;
     font-size: 9.8px;
@@ -1309,6 +1321,8 @@
     margin-bottom: 8px;
   }
   .secret-egg-title {
+    position: relative;
+    z-index: 2;
     font-family: 'Cinzel', Georgia, serif;
     font-size: clamp(14px, 3.6vw, 17px);
     font-weight: 700;
@@ -1318,10 +1332,12 @@
     text-transform: uppercase;
   }
   .secret-egg-prose {
+    position: relative;
+    z-index: 2;
     font-size: 13.6px;
     line-height: 1.62;
     color: var(--espresso-ink);
-    margin: 0 0 4px;
+    margin: 0 0 -10px;
     text-align: justify;
     text-align-last: left;
     hyphens: none;
@@ -1330,12 +1346,14 @@
 
   /* Giant Zero-Whitespace Living Simmering Stew Pot */
   .stew-vignette {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
     padding: 0;
-    margin-top: -6px;
+    margin-top: 0;
   }
   .stew-pot-btn {
     appearance: none;
@@ -1345,7 +1363,7 @@
     cursor: pointer;
     position: relative;
     width: min(320px, 100%);
-    aspect-ratio: 320 / 268;
+    aspect-ratio: 320 / 238;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1363,12 +1381,14 @@
     pointer-events: none;
   }
   .stew-whisper-caption {
-    margin-top: -2px;
+    position: relative;
+    z-index: 5;
+    margin-top: 16px;
     font-family: 'Lora', Georgia, serif;
-    font-size: 11.5px;
+    font-size: 11.8px;
     font-style: italic;
     color: var(--muted-ink);
-    opacity: 0.88;
+    opacity: 0.9;
   }
 
   .hosts-note {
@@ -1959,7 +1979,8 @@
                     <!-- Hidden Secret Menu Easter Egg (Unlocks ONLY When You Sink the Golf Ball in the Red Bucket!) -->
           <div class="secret-egg-shell" id="secretMenuEgg" aria-hidden="true">
             <div class="secret-egg-clip">
-              <div class="secret-egg-card">
+              <div class="secret-egg-card" id="secretEggCard">
+                <canvas class="stew-steam-overlay" id="stewSteamCanvas" aria-hidden="true"></canvas>
                 <span class="secret-egg-badge">Easter Egg Unlocked</span>
                 <h2 class="secret-egg-title">A Secret Menu Awaits</h2>
                 <p class="secret-egg-prose">
@@ -1967,7 +1988,7 @@
                 </p>
                 <div class="stew-vignette">
                   <button type="button" class="stew-pot-btn" id="stewPotBtn" aria-label="Tap to gently stir The Simmering Stew pot">
-                    <canvas class="stew-canvas" id="stewCanvas" width="640" height="536"></canvas>
+                    <canvas class="stew-canvas" id="stewCanvas" width="640" height="476"></canvas>
                   </button>
                   <span class="stew-whisper-caption">Something good is simmering&hellip; tap the pot to stir</span>
                 </div>
@@ -2204,14 +2225,17 @@
     refreshSoundButtonUI();
   }
 
-  // ── Living "The Simmering Stew" Pot Animator Inside Secret Menu ──
+  // ── Living "The Simmering Stew" Pot + Full-Card Magical Steam Billowing Through Text ──
   (function initSimmeringStewPot() {
     const canvas = document.getElementById('stewCanvas');
+    const steamCanvas = document.getElementById('stewSteamCanvas');
+    const cardEl = document.getElementById('secretEggCard');
     const btn = document.getElementById('stewPotBtn');
-    if (!canvas || !btn) return;
+    if (!canvas || !steamCanvas || !cardEl || !btn) return;
     const ctx = canvas.getContext('2d');
+    const sctx = steamCanvas.getContext('2d');
     const W = 320;
-    const H = 268;
+    const H = 238;
 
     const potImg = new Image(); potImg.src = ASSETS.stewPot;
     const brothImg = new Image(); brothImg.src = ASSETS.stewBroth;
@@ -2221,53 +2245,56 @@
     let galaxyAngle = 0;
     let stirProgress = 0;
     let stirEnergy = 0;
-    let nextGhostAt = 4.5;
+    let nextGhostAt = 3.8;
     const steam = [];
     const sparks = [];
     const ghosts = [];
 
+    // Steam coordinates are in card-local pixels relative to the live pot mouth!
     function spawnSteam(randomAge, boosted) {
-      const life = 2.6 + Math.random() * 1.8;
+      const life = 4.2 + Math.random() * 2.4;
       return {
-        x: 0.49 + (Math.random() - 0.5) * 0.24,
-        y: 0.42 + (Math.random() - 0.5) * 0.05,
-        vx: (Math.random() - 0.5) * 0.045,
-        vy: -(0.11 + Math.random() * 0.07) * (boosted ? 1.25 : 1),
-        r: 17 + Math.random() * 18,
+        ox: (Math.random() - 0.5) * 86,
+        oy: (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -(52 + Math.random() * 28) * (boosted ? 1.25 : 1),
+        r: 22 + Math.random() * 24,
         age: randomAge ? Math.random() * life : 0,
         life: life,
-        phase: Math.random() * Math.PI * 2
+        phase: Math.random() * Math.PI * 2,
+        boost: boosted ? 1.25 : 1
       };
     }
     function spawnSpark(randomAge, boosted) {
-      const life = 1.6 + Math.random() * 1.4;
+      const life = 2.6 + Math.random() * 2.0;
       return {
-        x: 0.49 + (Math.random() - 0.5) * 0.30,
-        y: 0.41 + (Math.random() - 0.5) * 0.08,
-        vx: (Math.random() - 0.5) * 0.05,
-        vy: -(0.12 + Math.random() * 0.08) * (boosted ? 1.35 : 1),
-        r: 2.2 + Math.random() * 3.0,
+        ox: (Math.random() - 0.5) * 110,
+        oy: (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * 16,
+        vy: -(62 + Math.random() * 34) * (boosted ? 1.25 : 1),
+        r: 1.8 + Math.random() * 2.4,
         age: randomAge ? Math.random() * life : 0,
         life: life,
         phase: Math.random() * Math.PI * 2
       };
     }
 
-    for (let i = 0; i < 16; i++) steam.push(spawnSteam(true, false));
-    for (let i = 0; i < 10; i++) sparks.push(spawnSpark(true, false));
+    for (let i = 0; i < 24; i++) steam.push(spawnSteam(true, false));
+    for (let i = 0; i < 16; i++) sparks.push(spawnSpark(true, false));
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (e.detail > 0) btn.blur();
       stirProgress = 0.001;
       stirEnergy = 1;
-      for (let i = 0; i < 6; i++) steam.push(spawnSteam(false, true));
-      for (let i = 0; i < 7; i++) sparks.push(spawnSpark(false, true));
+      for (let i = 0; i < 9; i++) steam.push(spawnSteam(false, true));
+      for (let i = 0; i < 10; i++) sparks.push(spawnSpark(false, true));
     });
 
-    const potSize = 250;
+    // Tight framing inside 320x238 so pot rim/spoon rises right up near the paragraph & campfire logs sit cleanly above the bottom margin!
+    const potSize = 258;
     const ox = (W - potSize) * 0.5;
-    const oy = H - potSize + 18;
+    const oy = H - potSize + 20;
     const P = (nx) => ox + nx * potSize;
     const T = (ny) => oy + ny * potSize;
 
@@ -2281,7 +2308,7 @@
 
       let stirBoost = 0;
       if (dt > 0) {
-        stirEnergy = Math.max(0, stirEnergy - dt * 0.45);
+        stirEnergy = Math.max(0, stirEnergy - dt * 0.42);
         if (stirProgress > 0) {
           stirProgress += dt / 2.2;
           if (stirProgress >= 1) stirProgress = 0;
@@ -2293,46 +2320,46 @@
           const s = steam[i];
           s.age += dt;
           if (s.age >= s.life) { steam[i] = spawnSteam(false, false); continue; }
-          s.x += (s.vx + Math.sin(elapsed * 0.9 + s.phase) * 0.025) * dt;
-          s.y += s.vy * (1 + stirEnergy * 0.25) * dt;
+          s.ox += (s.vx + Math.sin(elapsed * 1.05 + s.phase) * 14) * dt;
+          s.oy += s.vy * (1 + stirEnergy * 0.25) * dt;
         }
-        if (steam.length > 26) steam.splice(0, steam.length - 26);
+        if (steam.length > 38) steam.splice(0, steam.length - 38);
 
         for (let i = 0; i < sparks.length; i++) {
           const sp = sparks[i];
           sp.age += dt;
           if (sp.age >= sp.life) { sparks[i] = spawnSpark(false, false); continue; }
-          sp.x += (sp.vx + Math.sin(elapsed * 1.5 + sp.phase) * 0.02) * dt;
-          sp.y += sp.vy * dt;
+          sp.ox += (sp.vx + Math.sin(elapsed * 1.6 + sp.phase) * 12) * dt;
+          sp.oy += sp.vy * dt;
         }
-        if (sparks.length > 20) sparks.splice(0, sparks.length - 20);
+        if (sparks.length > 28) sparks.splice(0, sparks.length - 28);
 
         if (elapsed >= nextGhostAt) {
-          nextGhostAt = elapsed + 8 + Math.random() * 6;
-          ghosts.push({ x: 0.49 + (Math.random() - 0.5) * 0.14, y: 0.36, vx: (Math.random() - 0.5) * 0.03, vy: -0.095, age: 0, life: 3.4 });
+          nextGhostAt = elapsed + 7.5 + Math.random() * 5.5;
+          ghosts.push({ ox: (Math.random() - 0.5) * 64, oy: -12, vx: (Math.random() - 0.5) * 12, vy: -52, age: 0, life: 4.4 });
         }
         for (let i = ghosts.length - 1; i >= 0; i--) {
           const g = ghosts[i];
           g.age += dt;
           if (g.age >= g.life) { ghosts.splice(i, 1); continue; }
-          g.x += g.vx * dt;
-          g.y += g.vy * dt;
+          g.ox += g.vx * dt;
+          g.oy += g.vy * dt;
         }
       }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // A. Draw crisp Dutch oven, swirling golden broth, and stirring wooden spoon on #stewCanvas
       if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
         canvas.width = W * dpr; canvas.height = H * dpr;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      // 1. Red enamel Dutch oven pot
       if (potImg.complete && potImg.naturalWidth > 0) {
         ctx.drawImage(potImg, P(0), T(0), potSize, potSize);
       }
 
-      // 2. Swirling golden broth galaxy clipped to pot mouth ellipse
       const cx = P(0.493), cy = T(0.418), rx = 0.24 * potSize, ry = 0.15 * potSize;
       if (brothImg.complete && brothImg.naturalWidth > 0) {
         ctx.save();
@@ -2348,7 +2375,6 @@
         ctx.restore();
       }
 
-      // 3. Gently stirring carved wooden spoon
       if (spoonImg.complete && spoonImg.naturalWidth > 0) {
         const jr = galaxyAngle * 1.45;
         const hs = 0.542 + Math.cos(jr) * (0.02 + stirBoost * 0.036);
@@ -2371,48 +2397,81 @@
         ctx.restore();
       }
 
-      // 4. Soft rising warm cream-gold steam wisps
-      for (const s of steam) {
-        const prog = s.age / s.life;
-        const alpha = Math.sin(prog * Math.PI) * 0.34;
-        if (alpha < 0.01) continue;
-        const px = P(s.x), py = T(s.y);
-        const rad = s.r * (0.7 + prog * 1.15);
-        const grd = ctx.createRadialGradient(px, py, 0, px, py, rad);
-        grd.addColorStop(0, 'rgba(255, 250, 236, ' + alpha + ')');
-        grd.addColorStop(0.55, 'rgba(232, 206, 152, ' + (alpha * 0.48) + ')');
-        grd.addColorStop(1, 'rgba(232, 206, 152, 0)');
-        ctx.fillStyle = grd;
-        ctx.beginPath();
-        ctx.arc(px, py, rad, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 5. Occasional subtle smiling ghost face drifting up in the steam
-      if (ghostImg.complete && ghostImg.naturalWidth > 0) {
-        for (const g of ghosts) {
-          const prog = g.age / g.life;
-          const alpha = Math.pow(Math.sin(prog * Math.PI), 1.5) * 0.24;
-          if (alpha < 0.01) continue;
-          const sz = 44 * (0.85 + prog * 0.35);
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.drawImage(ghostImg, P(g.x) - sz / 2, T(g.y) - sz / 2, sz, sz);
-          ctx.restore();
+      // B. Draw full-card magical billowing steam & sparkles rising UP THROUGH the Secret Menu paragraph!
+      const cardRect = cardEl.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      if (cardRect.width > 10 && cardRect.height > 10 && btnRect.width > 10) {
+        const cw = Math.round(cardRect.width);
+        const ch = Math.round(cardRect.height);
+        if (steamCanvas.width !== cw * dpr || steamCanvas.height !== ch * dpr) {
+          steamCanvas.width = cw * dpr;
+          steamCanvas.height = ch * dpr;
         }
-      }
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sctx.clearRect(0, 0, cw, ch);
 
-      // 6. Warm golden shimmering steam sparkles
-      for (const sp of sparks) {
-        const prog = sp.age / sp.life;
-        const tw = 0.5 + 0.5 * Math.sin(elapsed * 4 + sp.phase);
-        const alpha = Math.sin(prog * Math.PI) * tw * 0.72;
-        if (alpha < 0.04) continue;
-        const px = P(sp.x), py = T(sp.y);
-        ctx.fillStyle = 'rgba(214, 152, 42, ' + alpha + ')';
-        ctx.beginPath();
-        ctx.arc(px, py, sp.r, 0, Math.PI * 2);
-        ctx.fill();
+        // Live emitter origin mapped directly to the center of the swirling pot mouth inside the card!
+        const scaleX = btnRect.width / W;
+        const scaleY = btnRect.height / H;
+        const mouthX = (btnRect.left - cardRect.left) + cx * scaleX;
+        const mouthY = (btnRect.top - cardRect.top) + cy * scaleY;
+
+        // Soft billowing warm ivory-gold steam clouds drifting right through the paragraph!
+        for (const s of steam) {
+          const prog = s.age / s.life;
+          const px = mouthX + s.ox * scaleX;
+          const py = mouthY + s.oy;
+          if (py < -50 || py > ch + 20) continue;
+          // Gentle fade-in at pot mouth, graceful fade-out near top of card so words remain crisp!
+          const topFade = Math.max(0, Math.min(1, py / 68));
+          const alpha = Math.sin(prog * Math.PI) * 0.28 * s.boost * topFade;
+          if (alpha < 0.008) continue;
+          const rad = s.r * (0.75 + prog * 1.45);
+          const grd = sctx.createRadialGradient(px, py, 0, px, py, rad);
+          grd.addColorStop(0, 'rgba(255, 252, 240, ' + (alpha * 1.15) + ')');
+          grd.addColorStop(0.52, 'rgba(238, 212, 158, ' + (alpha * 0.52) + ')');
+          grd.addColorStop(1, 'rgba(238, 212, 158, 0)');
+          sctx.fillStyle = grd;
+          sctx.beginPath();
+          sctx.arc(px, py, rad, 0, Math.PI * 2);
+          sctx.fill();
+        }
+
+        // Occasional subtle smiling ghost face drifting gently upward through the mist
+        if (ghostImg.complete && ghostImg.naturalWidth > 0) {
+          for (const g of ghosts) {
+            const prog = g.age / g.life;
+            const px = mouthX + g.ox * scaleX;
+            const py = mouthY + g.oy;
+            const topFade = Math.max(0, Math.min(1, py / 60));
+            const alpha = Math.pow(Math.sin(prog * Math.PI), 1.45) * 0.20 * topFade;
+            if (alpha < 0.01) continue;
+            const sz = 40 * (0.85 + prog * 0.35);
+            sctx.save();
+            sctx.globalAlpha = alpha;
+            sctx.drawImage(ghostImg, px - sz / 2, py - sz / 2, sz, sz);
+            sctx.restore();
+          }
+        }
+
+        // Warm twinkling golden stardust sparkles rising through the text
+        for (const sp of sparks) {
+          const prog = sp.age / sp.life;
+          const px = mouthX + sp.ox * scaleX;
+          const py = mouthY + sp.oy;
+          if (py < 4) continue;
+          const tw = 0.45 + 0.55 * Math.sin(elapsed * 4.2 + sp.phase);
+          const alpha = Math.sin(prog * Math.PI) * tw * 0.68;
+          if (alpha < 0.04) continue;
+          const grd = sctx.createRadialGradient(px, py, 0, px, py, sp.r * 2.2);
+          grd.addColorStop(0, 'rgba(255, 250, 224, ' + alpha + ')');
+          grd.addColorStop(0.45, 'rgba(218, 156, 44, ' + (alpha * 0.72) + ')');
+          grd.addColorStop(1, 'rgba(218, 156, 44, 0)');
+          sctx.fillStyle = grd;
+          sctx.beginPath();
+          sctx.arc(px, py, sp.r * 2.2, 0, Math.PI * 2);
+          sctx.fill();
+        }
       }
 
       requestAnimationFrame(tick);
