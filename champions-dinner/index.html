@@ -1268,7 +1268,7 @@
     hyphens: none;
     -webkit-hyphens: none;
   }
-  /* Secret Menu Easter Egg — Hidden Until Bucket Sink, Then Blooms Open! */
+  /* Frosty's Secret Menu - Big Warm Speech Bubble Unlocked When You Sink the Shot! */
   .secret-egg-shell {
     width: 100%;
     max-width: 458px;
@@ -1281,20 +1281,49 @@
   .secret-egg-shell.is-unlocked {
     grid-template-rows: 1fr;
     opacity: 1;
-    margin: 6px 0 12px;
+    margin: 8px 0 4px;
   }
   .secret-egg-clip {
     overflow: hidden;
+    padding-bottom: 16px; /* room for Frosty's downward speech-bubble tail! */
+  }
+  .secret-egg-card-wrap {
+    position: relative;
+  }
+  /* Crisp comic speech-bubble tail pointing straight down at Frosty's beaming face! */
+  .secret-egg-card-wrap::before {
+    content: '';
+    position: absolute;
+    left: 42px;
+    bottom: -14px;
+    width: 0;
+    height: 0;
+    border-left: 11px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 15px solid var(--augusta-forest);
+    z-index: 2;
+  }
+  .secret-egg-card-wrap::after {
+    content: '';
+    position: absolute;
+    left: 44px;
+    bottom: -11px;
+    width: 0;
+    height: 0;
+    border-left: 9px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 13px solid #FBF4E5;
+    z-index: 3;
   }
   .secret-egg-card {
     position: relative;
     overflow: hidden;
-    border: 1.5px solid rgba(154, 111, 34, 0.68);
-    border-radius: 10px;
-    background: linear-gradient(180deg, rgba(214, 169, 75, 0.12) 0%, rgba(140, 26, 38, 0.045) 100%);
-    padding: 15px 16px 18px;
+    border: 1.6px solid var(--augusta-forest);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FFFDF7 0%, #FBF4E5 100%);
+    padding: 16px 17px 18px;
     text-align: center;
-    box-shadow: inset 0 0 28px rgba(214, 169, 75, 0.12);
+    box-shadow: 0 8px 24px rgba(20, 42, 29, 0.14), inset 0 0 26px rgba(214, 169, 75, 0.10);
   }
   .stew-steam-overlay {
     position: absolute;
@@ -1304,37 +1333,31 @@
     pointer-events: none;
     z-index: 4;
   }
-  .secret-egg-badge {
-    position: relative;
-    z-index: 2;
-    display: inline-block;
-    font-family: 'Cinzel', Georgia, serif;
-    font-size: 9.8px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--wax-crimson);
-    background: rgba(140, 26, 38, 0.08);
-    border: 1px solid rgba(140, 26, 38, 0.25);
-    border-radius: 999px;
-    padding: 4px 12px;
-    margin-bottom: 8px;
-  }
   .secret-egg-title {
     position: relative;
     z-index: 2;
     font-family: 'Cinzel', Georgia, serif;
-    font-size: clamp(14px, 3.6vw, 17px);
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: clamp(14.5px, 3.8vw, 17.5px);
+    font-weight: 800;
+    letter-spacing: 0.11em;
     color: var(--augusta-forest);
-    margin: 0 0 8px;
+    margin: 0 0 10px;
     text-transform: uppercase;
+  }
+  .secret-egg-title::before,
+  .secret-egg-title::after {
+    content: '❄';
+    display: inline-block;
+    font-size: 0.78em;
+    color: var(--gold-ink);
+    margin: 0 8px;
+    vertical-align: 1px;
   }
   .secret-egg-prose {
     position: relative;
     z-index: 2;
-    font-size: 13.6px;
+    font-size: 13.8px;
+    font-style: italic;
     line-height: 1.62;
     color: var(--espresso-ink);
     margin: 0 0 -10px;
@@ -2073,21 +2096,22 @@
           <p class="torchlight-footnote">
             <sup>*</sup><em>Alpine Advisory: Final timing and kitchen prep may shift gracefully should a last-minute Fairmont Torchlight Ski be announced.</em>
           </p>
-                    <!-- Hidden Secret Menu Easter Egg (Unlocks ONLY When You Sink the Golf Ball in the Red Bucket!) -->
+                    <!-- Frosty's Secret Menu Speech Bubble (Unlocks When You Help Frosty Sink the Wiffle Ball!) -->
           <div class="secret-egg-shell" id="secretMenuEgg" aria-hidden="true">
             <div class="secret-egg-clip">
-              <div class="secret-egg-card" id="secretEggCard">
-                <canvas class="stew-steam-overlay" id="stewSteamCanvas" aria-hidden="true"></canvas>
-                <span class="secret-egg-badge">Easter Egg Unlocked</span>
-                <h2 class="secret-egg-title">A Secret Menu Awaits</h2>
-                <p class="secret-egg-prose">
-                  <strong>A Little Whisper from the Kitchen:</strong> We are keeping the full menu tucked under wraps until you take your seat on Christmas Eve, just to save a little holiday magic for the table. Let your appetite wander toward slow-braised Old-World comfort, crisp golden classics, sweet-and-sour Bavarian warmth, and cozy alpine strudel spice.
-                </p>
-                <div class="stew-vignette">
-                  <button type="button" class="stew-pot-btn" id="stewPotBtn" aria-label="Tap to gently stir The Simmering Stew pot">
-                    <canvas class="stew-canvas" id="stewCanvas" width="640" height="476"></canvas>
-                  </button>
-                  <span class="stew-whisper-caption">Something good is simmering&hellip; tap the pot to stir</span>
+              <div class="secret-egg-card-wrap">
+                <div class="secret-egg-card" id="secretEggCard">
+                  <canvas class="stew-steam-overlay" id="stewSteamCanvas" aria-hidden="true"></canvas>
+                  <h2 class="secret-egg-title">Frosty&rsquo;s Secret Menu</h2>
+                  <p class="secret-egg-prose">
+                    &ldquo;What a shot! Thanks for helping me knock that wiffle ball into the bucket. Since you&rsquo;ve clearly got Grandpa Dave&rsquo;s touch, I&rsquo;ll let you in on a little hint about Christmas Eve. I still want to keep the exact courses a surprise until you sit down, so let your appetite wander toward slow-braised Old-World comfort, crisp golden classics, sweet-and-sour Bavarian warmth, and cozy alpine strudel spice.&rdquo;
+                  </p>
+                  <div class="stew-vignette">
+                    <button type="button" class="stew-pot-btn" id="stewPotBtn" aria-label="Tap to gently stir The Simmering Stew pot">
+                      <canvas class="stew-canvas" id="stewCanvas" width="640" height="476"></canvas>
+                    </button>
+                    <span class="stew-whisper-caption">Something good is simmering&hellip; tap the pot to stir</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2956,11 +2980,11 @@
               spawnBucketConfetti();
               unlockSecretMenuEasterEgg();
               if (ball.wallBounces > 0) {
-                showToast('Bank Shot! Secret Menu Unlocked!', true);
+                showToast('Bank Shot! Frosty Has a Secret!', true);
               } else if (shots === 1) {
-                showToast('Hole in None! Secret Menu Unlocked!', true);
+                showToast('Hole in None! Frosty Has a Secret!', true);
               } else {
-                showToast('In the Bucket! Secret Menu Unlocked!', true);
+                showToast('Nice Shot! Frosty Has a Secret!', true);
               }
             }
           }
@@ -3566,7 +3590,7 @@
   promptPillBtn.addEventListener('click', triggerOpen);
   document.getElementById('replayBtn').addEventListener('click', resetToSealed);
 
-  // Secret Menu Easter Egg Unlock Helper
+  // Secret Menu Frosty Secret Unlock Helper
   const secretMenuEgg = document.getElementById('secretMenuEgg');
   let secretUnlocked = false;
   function unlockSecretMenuEasterEgg() {
