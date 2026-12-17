@@ -66,6 +66,7 @@
       <div id="dad-shop-section" class="shop-list-panel">
         <h3 class="shop-panel-title">Your Personal Shopping List (By Store Department)</h3>
         <p id="dad-shop-sub" class="hero-lead"></p>
+        <p id="shop-progress-status" class="shop-progress-pill hidden" aria-live="polite"></p>
 
         <div id="dad-shop-actions" class="done-actions">
           <button type="button" id="copy-keep-btn" class="primary-btn">Copy List for Google Keep Checkboxes</button>
@@ -86,6 +87,11 @@
 
     <!-- Main Form View -->
     <div id="form-view">
+      <!-- Shown if Dad already submitted and went back to tweak an item -->
+      <div id="return-shop-banner" class="return-banner hidden">
+        <button type="button" id="return-shop-btn" class="primary-btn">Back to My Saved Shopping List</button>
+      </div>
+
       <!-- Ultra-Slim Sticky Progress Bar (Never swallows screen at 200% OS font) -->
       <section class="progress-dock" aria-label="Checklist progress">
         <div class="progress-top">

@@ -802,6 +802,21 @@ input {
   overflow-wrap: break-word;
 }
 
+.shop-progress-pill {
+  margin: 0 0 0.85rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 2px solid var(--share-border);
+  color: var(--share-solid);
+  font-weight: 800;
+  font-size: calc(0.96rem * var(--scale-mult));
+}
+
+.return-banner {
+  margin-bottom: 0.9rem;
+}
+
 .keep-hint {
   margin: 0;
   font-size: calc(0.92rem * var(--scale-mult));
