@@ -152,14 +152,140 @@
     }
   }
 
+  const collapseTimers = {};
+
+  function getChoiceShortLabel(pickId) {
+    const found = cfg.choices.find(function (c) {
+      return c.id === pickId;
+    });
+    return found ? found.shortLabel : pickId;
+  }
+
+  function syncSummaryRow(card, item) {
+    const pick = state.picks[item.id] || '';
+    const pill = card.querySelector('.summary-pill');
+    const noteCue = card.querySelector('.summary-note-cue');
+    const editBar = card.querySelector('.done-edit-bar');
+
+    if (pill) {
+      pill.className = 'summary-pill' + (pick ? ' ' + pick : '');
+      pill.textContent = pick ? getChoiceShortLabel(pick) : '';
+    }
+    if (noteCue) {
+      const hasNote = Boolean(state.notes[item.id]);
+      noteCue.classList.toggle('hidden', !hasNote);
+    }
+    if (editBar) {
+      editBar.classList.toggle('hidden', !pick);
+    }
+  }
+
+  function setCardCollapsed(card, collapsed) {
+    card.classList.toggle('is-collapsed', Boolean(collapsed));
+    const sumBtn = card.querySelector('.card-summary-btn');
+    if (sumBtn) {
+      sumBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      sumBtn.tabIndex = collapsed ? 0 : -1;
+    }
+    card.querySelectorAll('.card-detail-inner button, .card-detail-inner input').forEach(function (el) {
+      el.tabIndex = collapsed ? -1 : 0;
+    });
+  }
+
   function createItemCard(item, indexNum) {
     const pick = state.picks[item.id] || '';
     const note = state.notes[item.id] || '';
+    const startCollapsed = Boolean(pick);
 
     const card = document.createElement('article');
-    card.className = 'item-card' + (pick ? ' choice-' + pick : '');
+    card.className = 'item-card' + (pick ? ' choice-' + pick : '') + (startCollapsed ? ' is-collapsed' : '');
     card.id = 'card-' + item.id;
     card.dataset.itemId = item.id;
+
+    // 1. Compact Collapsed Summary Wrapper (smooth 0fr <-> 1fr)
+    const sumWrap = document.createElement('div');
+    sumWrap.className = 'card-summary-wrap';
+    const sumInner = document.createElement('div');
+    sumInner.className = 'card-summary-inner';
+
+    const sumBtn = document.createElement('button');
+    sumBtn.type = 'button';
+    sumBtn.className = 'card-summary-btn';
+    sumBtn.setAttribute('aria-expanded', startCollapsed ? 'false' : 'true');
+    sumBtn.tabIndex = startCollapsed ? 0 : -1;
+
+    const sumThumb = document.createElement('img');
+    sumThumb.className = 'summary-thumb';
+    sumThumb.src = item.img;
+    sumThumb.alt = item.name;
+    sumThumb.loading = 'lazy';
+
+    const sumCopy = document.createElement('span');
+    sumCopy.className = 'summary-copy';
+
+    const sumName = document.createElement('span');
+    sumName.className = 'summary-name';
+    sumName.textContent = item.name + ' (' + item.qtyText + ')';
+
+    const sumMeta = document.createElement('span');
+    sumMeta.className = 'summary-meta';
+
+    const sumPill = document.createElement('span');
+    sumPill.className = 'summary-pill' + (pick ? ' ' + pick : '');
+    sumPill.textContent = pick ? getChoiceShortLabel(pick) : '';
+
+    const sumNoteCue = document.createElement('span');
+    sumNoteCue.className = 'summary-note-cue' + (note ? '' : ' hidden');
+    sumNoteCue.textContent = 'Note saved';
+
+    sumMeta.appendChild(sumPill);
+    sumMeta.appendChild(sumNoteCue);
+    sumCopy.appendChild(sumName);
+    sumCopy.appendChild(sumMeta);
+
+    const sumEdit = document.createElement('span');
+    sumEdit.className = 'summary-edit';
+    sumEdit.textContent = 'Edit';
+
+    sumBtn.appendChild(sumThumb);
+    sumBtn.appendChild(sumCopy);
+    sumBtn.appendChild(sumEdit);
+
+    sumBtn.addEventListener('click', function () {
+      if (collapseTimers[item.id]) {
+        window.clearTimeout(collapseTimers[item.id]);
+        delete collapseTimers[item.id];
+      }
+      setCardCollapsed(card, false);
+      syncSummaryRow(card, item);
+    });
+
+    sumInner.appendChild(sumBtn);
+    sumWrap.appendChild(sumInner);
+    card.appendChild(sumWrap);
+
+    // 2. Full Expandable Detail Wrapper (smooth 1fr <-> 0fr)
+    const detWrap = document.createElement('div');
+    detWrap.className = 'card-detail-wrap';
+    const detInner = document.createElement('div');
+    detInner.className = 'card-detail-inner';
+
+    // Editing bar with quick Close button when re-opened
+    const editBar = document.createElement('div');
+    editBar.className = 'done-edit-bar' + (pick ? '' : ' hidden');
+    const editTag = document.createElement('span');
+    editTag.className = 'editing-tag';
+    editTag.textContent = 'Editing saved choice';
+    const closeNowBtn = document.createElement('button');
+    closeNowBtn.type = 'button';
+    closeNowBtn.className = 'collapse-now-btn';
+    closeNowBtn.textContent = 'Done';
+    closeNowBtn.addEventListener('click', function () {
+      setCardCollapsed(card, true);
+    });
+    editBar.appendChild(editTag);
+    editBar.appendChild(closeNowBtn);
+    detInner.appendChild(editBar);
 
     const top = document.createElement('div');
     top.className = 'item-top';
@@ -209,7 +335,7 @@
 
     top.appendChild(photoFrame);
     top.appendChild(info);
-    card.appendChild(top);
+    detInner.appendChild(top);
 
     const stack = document.createElement('div');
     stack.className = 'choice-stack';
@@ -249,14 +375,14 @@
       btn.addEventListener('click', function () {
         state.picks[item.id] = ch.id;
         saveState();
-        updateCardSelection(card, item.id);
+        updateCardSelection(card, item);
         updateProgressUI();
         updateSectionTallies();
       });
 
       stack.appendChild(btn);
     });
-    card.appendChild(stack);
+    detInner.appendChild(stack);
 
     const noteRow = document.createElement('div');
     noteRow.className = 'note-row';
@@ -291,17 +417,28 @@
         delete state.notes[item.id];
         noteToggle.textContent = '+ Add a quick note (optional)';
       }
+      syncSummaryRow(card, item);
       saveState();
     });
 
     noteRow.appendChild(noteToggle);
     noteRow.appendChild(noteInput);
-    card.appendChild(noteRow);
+    detInner.appendChild(noteRow);
+
+    detWrap.appendChild(detInner);
+    card.appendChild(detWrap);
+
+    if (startCollapsed) {
+      detInner.querySelectorAll('button, input').forEach(function (el) {
+        el.tabIndex = -1;
+      });
+    }
 
     return card;
   }
 
-  function updateCardSelection(card, itemId) {
+  function updateCardSelection(card, item) {
+    const itemId = item.id;
     const pick = state.picks[itemId] || '';
     card.classList.remove('choice-share', 'choice-buy', 'choice-keep');
     if (pick) card.classList.add('choice-' + pick);
@@ -314,9 +451,23 @@
       if (radio) radio.textContent = isSelected ? '✓' : '';
     });
 
-    if (state.filter === 'todo' && pick) {
-      window.setTimeout(renderSections, 260);
+    syncSummaryRow(card, item);
+
+    // Cancel any previous timer so rapid taps are 100% interruptible
+    if (collapseTimers[itemId]) {
+      window.clearTimeout(collapseTimers[itemId]);
     }
+
+    // Hold 240ms so Dad clearly sees the button light up, then smoothly fold over 420ms
+    collapseTimers[itemId] = window.setTimeout(function () {
+      delete collapseTimers[itemId];
+      setCardCollapsed(card, true);
+
+      // If filtering by "Still To Pick", wait until the 420ms smooth fold finishes before removing
+      if (state.filter === 'todo' && pick) {
+        window.setTimeout(renderSections, 460);
+      }
+    }, 240);
   }
 
   function updateSectionTallies() {
