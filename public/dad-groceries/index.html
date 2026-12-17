@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dad's Superstore Grocery Check · Selkirk Fairmont Christmas 2026</title>
+  <meta name="description" content="Quick phone checklist for Dave to mark which Fairmont Christmas groceries you already have to share, want to buy locally, or want to keep in Markus's Cranbrook Superstore cart." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Greeting & Accessibility Controls -->
+    <header class="hero-card">
+      <div class="hero-brand">
+        <div class="emblem-wrap" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 22L18 11H30L36 22" stroke="#143D29" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="7" y="22" width="34" height="19" rx="5" fill="#143D29" />
+            <path d="M15 31.5L21 37L33 26" stroke="#F4D27A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="24" cy="9" r="3" fill="#A97217" />
+          </svg>
+        </div>
+        <img class="dad-avatar" src="../assets/pj-dave-happy.jpg" alt="Dave Selkirk smiling" />
+        <div>
+          <p class="hero-eyebrow">Fairmont Christmas 2026</p>
+        </div>
+      </div>
+
+      <h1 class="hero-title">Hi Dad! Let's Trim the Superstore Cart</h1>
+      <p class="hero-lead">
+        Tap one of the 3 choices under each item below. Pay close attention to the <strong>quantity box</strong> on every item so you know how much we need for the whole crew.
+      </p>
+
+      <div class="legend-list" aria-label="Explanation of the three choices">
+        <div class="legend-row">
+          <span class="legend-dot share" aria-hidden="true"></span>
+          <span><strong>We have enough to share:</strong> Take it off Markus's Superstore order.</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-dot buy" aria-hidden="true"></span>
+          <span><strong>Easy for me to buy:</strong> You will pick it up yourself.</span>
+        </div>
+        <div class="legend-row">
+          <span class="legend-dot keep" aria-hidden="true"></span>
+          <span><strong>Keep in Superstore cart:</strong> Leave it in Markus's Cranbrook pickup order.</span>
+        </div>
+      </div>
+
+      <div class="text-size-bar">
+        <span class="text-size-label" id="text-size-heading">Make text even bigger:</span>
+        <div class="text-size-btns" role="group" aria-labelledby="text-size-heading">
+          <button type="button" class="size-btn" data-size="normal" aria-pressed="true">Phone Default</button>
+          <button type="button" class="size-btn" data-size="large" aria-pressed="false">Larger</button>
+          <button type="button" class="size-btn" data-size="xl" aria-pressed="false">Extra Large</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Confirmation Screen (Shown after submitting) -->
+    <section id="done-screen" class="done-card hidden" aria-live="polite">
+      <span class="done-badge">Saved &amp; Sent to Markus</span>
+      <h2 class="done-title">Thank you, Dad! You are all set.</h2>
+      <p id="done-status-msg" class="hero-lead"></p>
+
+      <div class="done-actions">
+        <a id="sms-backup-btn" class="primary-btn" href="#">Text My Summary to Markus (Optional Backup)</a>
+        <button type="button" id="copy-summary-btn" class="secondary-btn">Copy Summary Text</button>
+        <button type="button" id="edit-again-btn" class="secondary-btn">Go Back &amp; Change Any Answer</button>
+      </div>
+
+      <div id="done-breakdown"></div>
+    </section>
+
+    <!-- Main Form View -->
+    <div id="form-view">
+      <!-- Ultra-Slim Sticky Progress Bar (Never swallows screen at 200% OS font) -->
+      <section class="progress-dock" aria-label="Checklist progress">
+        <div class="progress-top">
+          <span id="progress-text" class="progress-count" aria-live="polite">0 of 39 done</span>
+          <button type="button" id="jump-next-btn" class="jump-btn">Next</button>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <!-- Non-Sticky Filter Panel -->
+      <section class="filter-panel" aria-label="Filter items">
+        <div class="filter-strip" role="group" aria-label="Filter items by choice">
+          <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (39)</button>
+          <button type="button" class="filter-chip" data-filter="todo" aria-pressed="false">Still To Pick</button>
+          <button type="button" class="filter-chip" data-filter="share" aria-pressed="false">Share</button>
+          <button type="button" class="filter-chip" data-filter="buy" aria-pressed="false">Dad Buys</button>
+          <button type="button" class="filter-chip" data-filter="keep" aria-pressed="false">Superstore</button>
+        </div>
+      </section>
+
+      <!-- Rendered Grocery Sections -->
+      <div id="sections-root"></div>
+
+      <!-- Final Notes & Submit -->
+      <section class="submit-card" aria-label="Finish and send to Markus">
+        <h2 class="submit-heading">Ready to Send to Markus?</h2>
+        <p class="submit-sub">Your picks save automatically on your phone as you tap, so you will not lose your spot if you step away.</p>
+
+        <div id="live-tally-box" class="summary-counts"></div>
+
+        <label class="overall-note-label" for="overall-notes">Any extra notes for Markus? (Optional)</label>
+        <textarea
+          id="overall-notes"
+          class="overall-note-box"
+          placeholder="Example: We already have 1 bottle of 2% milk, so just buy 1 instead of 2."
+          maxlength="800"
+        ></textarea>
+
+        <div id="unanswered-warning" class="warning-banner hidden" role="alert">
+          <div id="unanswered-warning-text"></div>
+          <div class="warning-actions">
+            <button type="button" id="jump-first-missing-btn" class="secondary-btn">Take Me to the Missing Items</button>
+            <button type="button" id="autofill-keep-submit-btn" class="primary-btn">Keep Remaining in Superstore &amp; Send Now</button>
+          </div>
+        </div>
+
+        <button type="button" id="submit-btn" class="primary-btn">Send My Picks to Markus</button>
+        <p id="autosave-status" class="autosave-note" aria-live="polite">Progress saves automatically on your phone.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="./data.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
