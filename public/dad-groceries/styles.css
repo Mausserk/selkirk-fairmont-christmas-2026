@@ -732,7 +732,7 @@ input {
   background: var(--surface);
   border: 3px solid var(--share-solid);
   border-radius: var(--radius-lg);
-  padding: 1.4rem 1.15rem;
+  padding: 18px 14px;
   box-shadow: var(--shadow-card);
   margin-bottom: 1.25rem;
 }
@@ -750,7 +750,7 @@ input {
 
 .done-title {
   font-family: "Iowan Old Style", "New York", "Palatino Linotype", Georgia, serif;
-  font-size: calc(1.6rem * var(--scale-mult));
+  font-size: calc(1.55rem * var(--scale-mult));
   color: var(--ink);
   margin: 0 0 0.5rem;
 }
@@ -764,7 +764,7 @@ input {
 
 .summary-group {
   margin-top: 1rem;
-  padding: 0.9rem;
+  padding: 12px 12px;
   border-radius: var(--radius-md);
   border: 2px solid var(--border);
   background: var(--surface-soft);
@@ -777,12 +777,144 @@ input {
 
 .summary-group ul {
   margin: 0;
-  padding-left: 1.35rem;
+  padding-left: 1.25rem;
 }
 
 .summary-group li {
   margin-bottom: 0.3rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* Dad's Personal Store-Organized Shopping List */
+.shop-list-panel {
+  margin: 1rem 0 1.25rem;
+  padding: 14px 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--buy-border);
+  background: var(--buy-bg);
+}
+
+.shop-panel-title {
+  font-family: "Iowan Old Style", "New York", "Palatino Linotype", Georgia, serif;
+  font-size: calc(1.3rem * var(--scale-mult));
+  color: var(--buy-solid);
+  margin: 0 0 0.35rem;
+  overflow-wrap: break-word;
+}
+
+.keep-hint {
+  margin: 0;
+  font-size: calc(0.92rem * var(--scale-mult));
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.dept-block {
+  margin-top: 0.9rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 10px;
+}
+
+.dept-heading {
+  font-family: "Iowan Old Style", "New York", "Palatino Linotype", Georgia, serif;
+  font-size: calc(1.16rem * var(--scale-mult));
+  color: var(--forest);
+  margin: 0 0 0.55rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.theme-subhead {
+  font-size: calc(0.84rem * var(--scale-mult));
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--buy-solid);
+  margin: 0.65rem 0 0.35rem;
+}
+
+.theme-subhead:first-of-type {
+  margin-top: 0.25rem;
+}
+
+.shop-check-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.shop-check-btn {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 10px 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: transform 150ms var(--spring), background-color 140ms ease;
+}
+
+.shop-check-btn:active {
+  transform: scale(0.985);
+}
+
+.shop-check-btn.is-checked {
+  background: var(--share-bg);
+  border-color: var(--share-border);
+  color: var(--ink-muted);
+}
+
+.shop-check-btn.is-checked .shop-item-main {
+  text-decoration: line-through;
+}
+
+.shop-box {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 2.5px solid var(--buy-border);
+  background: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 16px;
+  color: #FFFFFF;
+}
+
+.shop-check-btn.is-checked .shop-box {
+  background: var(--share-solid);
+  border-color: var(--share-solid);
+}
+
+.shop-item-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.shop-item-main {
+  font-size: calc(1rem * var(--scale-mult));
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.shop-item-sub {
+  font-size: calc(0.88rem * var(--scale-mult));
+  color: var(--ink-muted);
+  overflow-wrap: break-word;
 }
 
 .empty-filter {

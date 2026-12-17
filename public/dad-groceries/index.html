@@ -34,15 +34,15 @@
       <div class="legend-list" aria-label="Explanation of the three choices">
         <div class="legend-row">
           <span class="legend-dot share" aria-hidden="true"></span>
-          <span><strong>We have enough to share:</strong> Take it off Markus's Superstore order.</span>
+          <span><strong>I own enough to share:</strong> Take it off Markus's Superstore cart.</span>
         </div>
         <div class="legend-row">
           <span class="legend-dot buy" aria-hidden="true"></span>
-          <span><strong>Easy for me to buy:</strong> You will pick it up yourself.</span>
+          <span><strong>I will buy these:</strong> Builds a ready to check off shopping list for you by store department.</span>
         </div>
         <div class="legend-row">
           <span class="legend-dot keep" aria-hidden="true"></span>
-          <span><strong>Keep in Superstore cart:</strong> Leave it in Markus's Cranbrook pickup order.</span>
+          <span><strong>Pain in the ass to buy. Keep in Superstore:</strong> Leave it in Markus's Cranbrook pickup cart.</span>
         </div>
       </div>
 
@@ -56,15 +56,28 @@
       </div>
     </header>
 
-    <!-- Confirmation Screen (Shown after submitting) -->
+    <!-- Confirmation Screen + Dad's Auto-Generated Department Shopping List -->
     <section id="done-screen" class="done-card hidden" aria-live="polite">
       <span class="done-badge">Saved &amp; Sent to Markus</span>
       <h2 class="done-title">Thank you, Dad! You are all set.</h2>
       <p id="done-status-msg" class="hero-lead"></p>
 
+      <!-- Dad's Personal Store-Organized Shopping List + Google Keep Export -->
+      <div id="dad-shop-section" class="shop-list-panel">
+        <h3 class="shop-panel-title">Your Personal Shopping List (By Store Department)</h3>
+        <p id="dad-shop-sub" class="hero-lead"></p>
+
+        <div id="dad-shop-actions" class="done-actions">
+          <button type="button" id="copy-keep-btn" class="primary-btn">Copy List for Google Keep Checkboxes</button>
+          <p id="keep-paste-hint" class="keep-hint">In Google Keep: tap <strong>+ New list</strong>, tap the first item box, and tap <strong>Paste</strong>. Every line becomes its own tappable checkbox grouped by store aisle!</p>
+        </div>
+
+        <div id="dad-shop-checklist"></div>
+      </div>
+
       <div class="done-actions">
-        <a id="sms-backup-btn" class="primary-btn" href="#">Text My Summary to Markus (Optional Backup)</a>
-        <button type="button" id="copy-summary-btn" class="secondary-btn">Copy Summary Text</button>
+        <a id="sms-backup-btn" class="secondary-btn" href="#">Text Full Summary to Markus (Optional Backup)</a>
+        <button type="button" id="copy-summary-btn" class="secondary-btn">Copy Full Summary Text</button>
         <button type="button" id="edit-again-btn" class="secondary-btn">Go Back &amp; Change Any Answer</button>
       </div>
 
@@ -76,7 +89,7 @@
       <!-- Ultra-Slim Sticky Progress Bar (Never swallows screen at 200% OS font) -->
       <section class="progress-dock" aria-label="Checklist progress">
         <div class="progress-top">
-          <span id="progress-text" class="progress-count" aria-live="polite">0 of 39 done</span>
+          <span id="progress-text" class="progress-count" aria-live="polite">0 / 39 done</span>
           <button type="button" id="jump-next-btn" class="jump-btn">Next</button>
         </div>
         <div class="progress-track" aria-hidden="true">
@@ -89,8 +102,8 @@
         <div class="filter-strip" role="group" aria-label="Filter items by choice">
           <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (39)</button>
           <button type="button" class="filter-chip" data-filter="todo" aria-pressed="false">Still To Pick</button>
-          <button type="button" class="filter-chip" data-filter="share" aria-pressed="false">Share</button>
-          <button type="button" class="filter-chip" data-filter="buy" aria-pressed="false">Dad Buys</button>
+          <button type="button" class="filter-chip" data-filter="share" aria-pressed="false">Own to Share</button>
+          <button type="button" class="filter-chip" data-filter="buy" aria-pressed="false">I Will Buy</button>
           <button type="button" class="filter-chip" data-filter="keep" aria-pressed="false">Superstore</button>
         </div>
       </section>
