@@ -1098,6 +1098,39 @@ input {
   overflow-wrap: break-word;
 }
 
+.done-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.done-hero-top .done-badge {
+  margin-bottom: 0.25rem;
+}
+
+.print-only-header {
+  display: none;
+}
+
+.summary-group.group-own {
+  border-color: var(--share-border);
+  background: var(--share-bg);
+}
+
+.summary-group.group-own h3 {
+  color: var(--share-solid);
+}
+
+.summary-group.group-keep {
+  border-color: var(--keep-border);
+  background: var(--keep-bg);
+}
+
+.summary-group.group-keep h3 {
+  color: var(--keep-solid);
+}
+
 .empty-filter {
   background: var(--surface);
   border: 2px dashed var(--border-strong);
@@ -1127,5 +1160,169 @@ input {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================================
+   DEDICATED LARGE-PRINT STORE SHOPPING LIST (@media print)
+   Prints ONLY what Dad said he wants to buy, organized by department!
+   ===================================================================== */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.5in 0.55in;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #111111 !important;
+    font-size: 11.5pt !important;
+    line-height: 1.35 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .app-shell {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Hide all web chrome, intro instructions, buttons, and non-shopping lists */
+  #intro-header,
+  #form-view,
+  .done-hero-top,
+  .done-badge,
+  .done-title,
+  #done-status-msg,
+  .shop-panel-title,
+  #dad-shop-sub,
+  #shop-progress-status,
+  #dad-shop-actions,
+  .done-actions,
+  #done-breakdown {
+    display: none !important;
+  }
+
+  #done-screen,
+  .done-card,
+  .shop-list-panel {
+    display: block !important;
+    background: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-only-header {
+    display: block !important;
+    border-bottom: 2.5px solid #143D29;
+    padding-bottom: 8pt;
+    margin-bottom: 14pt;
+  }
+
+  .print-eyebrow {
+    font-size: 8.5pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #143D29;
+    margin-bottom: 2pt;
+  }
+
+  .print-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20pt;
+    font-weight: 700;
+    color: #111111;
+    margin: 0 0 3pt;
+  }
+
+  .print-meta {
+    font-size: 10pt;
+    color: #444444;
+    font-weight: 600;
+  }
+
+  .dept-block {
+    background: #FFFFFF !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 0 14pt !important;
+    break-inside: avoid-page;
+  }
+
+  .dept-heading {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13.5pt !important;
+    font-weight: 700 !important;
+    color: #143D29 !important;
+    border-bottom: 1.5px solid #143D29 !important;
+    padding-bottom: 3pt !important;
+    margin: 0 0 6pt !important;
+    break-after: avoid;
+  }
+
+  .theme-subhead {
+    font-size: 8.5pt !important;
+    font-weight: 800 !important;
+    color: #555555 !important;
+    margin: 7pt 0 4pt !important;
+    break-after: avoid;
+  }
+
+  .shop-check-stack {
+    gap: 4pt !important;
+  }
+
+  .shop-check-btn {
+    border: none !important;
+    border-bottom: 0.75px solid #DDDDDD !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    min-height: 0 !important;
+    padding: 5pt 2pt !important;
+    gap: 9pt !important;
+    break-inside: avoid;
+  }
+
+  .shop-check-btn.is-checked {
+    background: #FFFFFF !important;
+    color: #666666 !important;
+  }
+
+  .shop-box {
+    width: 14pt !important;
+    height: 14pt !important;
+    border: 1.5pt solid #111111 !important;
+    border-radius: 2.5pt !important;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    font-size: 11pt !important;
+    margin-top: 1pt !important;
+  }
+
+  .shop-check-btn.is-checked .shop-box {
+    background: #EEEEEE !important;
+    border-color: #666666 !important;
+    color: #222222 !important;
+  }
+
+  .shop-item-main {
+    font-size: 11.5pt !important;
+    font-weight: 700 !important;
+    color: #111111 !important;
+  }
+
+  .shop-item-sub {
+    font-size: 9.5pt !important;
+    color: #444444 !important;
   }
 }
