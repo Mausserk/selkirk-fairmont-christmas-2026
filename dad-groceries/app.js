@@ -654,33 +654,12 @@
     const doneScreen = document.getElementById('done-screen');
     const doneMsg = document.getElementById('done-status-msg');
     const breakdown = document.getElementById('done-breakdown');
-    const smsBtn = document.getElementById('sms-backup-btn');
-    const copyBtn = document.getElementById('copy-summary-btn');
-
-    const summaryText = buildPlainSummary(lists);
 
     if (doneMsg) {
       doneMsg.textContent = statusMsg;
     }
 
     renderDadShoppingList(lists.buyItems);
-
-    if (smsBtn) {
-      smsBtn.href = 'sms:?&body=' + encodeURIComponent(summaryText);
-    }
-
-    if (copyBtn) {
-      copyBtn.textContent = 'Copy Full Summary Text';
-      copyBtn.onclick = function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(summaryText).then(function () {
-            copyBtn.textContent = 'Copied! You can paste into a text message.';
-          });
-        } else {
-          copyBtn.textContent = 'Use the Text button above to share with Markus.';
-        }
-      };
-    }
 
     if (breakdown) {
       breakdown.textContent = '';
@@ -806,7 +785,7 @@
       showConfirmation(
         lists,
         false,
-        'Your phone hit a brief signal hiccup reaching the Sheet, so tap the Text Full Summary button below to send your picks to Markus. Your personal shopping list is ready right below.'
+        'Your phone hit a brief signal hiccup reaching the Sheet. Everything is saved on your phone, so check your signal and tap Go Back & Change Any Answer to resend. Your personal shopping list is ready right below.'
       );
     } finally {
       if (submitBtn) {
