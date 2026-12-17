@@ -7,6 +7,7 @@
   const state = {
     picks: {},
     notes: {},
+    checkedShop: {},
     overallNote: '',
     filter: 'all',
     textSize: 'normal',
@@ -21,6 +22,7 @@
       if (parsed && typeof parsed === 'object') {
         state.picks = parsed.picks || {};
         state.notes = parsed.notes || {};
+        state.checkedShop = parsed.checkedShop || {};
         state.overallNote = typeof parsed.overallNote === 'string' ? parsed.overallNote : '';
         state.textSize = parsed.textSize || 'normal';
         state.lastSubmittedAt = parsed.lastSubmittedAt || '';
@@ -37,6 +39,7 @@
         JSON.stringify({
           picks: state.picks,
           notes: state.notes,
+          checkedShop: state.checkedShop,
           overallNote: state.overallNote,
           textSize: state.textSize,
           lastSubmittedAt: state.lastSubmittedAt,
@@ -114,12 +117,11 @@
       jumpBtn.classList.toggle('hidden', c.todo === 0);
     }
 
-    // Update filter chip counts
     const labels = {
       all: 'All (' + c.total + ')',
       todo: 'Still To Pick (' + c.todo + ')',
-      share: 'Share (' + c.share + ')',
-      buy: 'Dad Buys (' + c.buy + ')',
+      share: 'Own to Share (' + c.share + ')',
+      buy: 'I Will Buy (' + c.buy + ')',
       keep: 'Superstore (' + c.keep + ')',
     };
     document.querySelectorAll('.filter-chip').forEach(function (chip) {
@@ -128,13 +130,12 @@
       chip.setAttribute('aria-pressed', key === state.filter ? 'true' : 'false');
     });
 
-    // Update live tally box above submit button
     const tallyBox = document.getElementById('live-tally-box');
     if (tallyBox) {
       tallyBox.textContent = '';
       const rows = [
-        'We have enough to share: ' + c.share + ' items',
-        'Easy for me to buy: ' + c.buy + ' items',
+        'I own enough to share: ' + c.share + ' items',
+        'I will buy these: ' + c.buy + ' items',
         'Keep in Superstore cart: ' + c.keep + ' items',
         'Not yet picked: ' + c.todo + ' items',
       ];
@@ -145,7 +146,6 @@
       });
     }
 
-    // Hide missing-items warning once all answered
     if (c.todo === 0) {
       const warn = document.getElementById('unanswered-warning');
       if (warn) warn.classList.add('hidden');
@@ -161,7 +161,6 @@
     card.id = 'card-' + item.id;
     card.dataset.itemId = item.id;
 
-    // Top row: Photo + Name + Quantity Badge
     const top = document.createElement('div');
     top.className = 'item-top';
 
@@ -212,7 +211,6 @@
     top.appendChild(info);
     card.appendChild(top);
 
-    // 3 Stacked Full-Width Choice Buttons
     const stack = document.createElement('div');
     stack.className = 'choice-stack';
     stack.setAttribute('role', 'radiogroup');
@@ -260,7 +258,6 @@
     });
     card.appendChild(stack);
 
-    // Optional collapsible note per item
     const noteRow = document.createElement('div');
     noteRow.className = 'note-row';
 
@@ -317,7 +314,6 @@
       if (radio) radio.textContent = isSelected ? '✓' : '';
     });
 
-    // If currently filtered on "Still To Pick", re-render smoothly after short beat
     if (state.filter === 'todo' && pick) {
       window.setTimeout(renderSections, 260);
     }
@@ -428,9 +424,167 @@
     return item.name + ' (Qty: ' + item.qtyText + ')' + note;
   }
 
+  function buildDepartmentGroups(buyItems) {
+    const groups = [];
+    cfg.departments.forEach(function (dept) {
+      const matching = buyItems
+        .filter(function (item) {
+          return item.dept === dept.id;
+        })
+        .sort(function (a, b) {
+          return (a.deptOrder || 99) - (b.deptOrder || 99);
+        });
+      if (matching.length === 0) return;
+
+      const themeMap = [];
+      matching.forEach(function (item) {
+        let bucket = themeMap.find(function (b) {
+          return b.theme === item.theme;
+        });
+        if (!bucket) {
+          bucket = { theme: item.theme, items: [] };
+          themeMap.push(bucket);
+        }
+        bucket.items.push(item);
+      });
+
+      groups.push({ dept: dept, themes: themeMap, allItems: matching });
+    });
+    return groups;
+  }
+
+  /**
+   * Generates a 100% Google Keep ready checklist (1 item per line, zero bullets/markdown,
+   * organized in store walk department order and clustered by theme with exact quantities).
+   */
+  function buildGoogleKeepText(buyItems) {
+    const deptGroups = buildDepartmentGroups(buyItems);
+    const lines = [];
+    deptGroups.forEach(function (g) {
+      g.themes.forEach(function (tb) {
+        tb.items.forEach(function (item) {
+          const note = state.notes[item.id] ? ' | Note: ' + sanitizeText(state.notes[item.id], 100) : '';
+          const cue = item.brandNote ? ' (' + item.brandNote + ')' : '';
+          lines.push(g.dept.tag + ': ' + item.qtyText + ' ' + item.name + cue + note);
+        });
+      });
+    });
+    return lines.join('\n');
+  }
+
+  function renderDadShoppingList(buyItems) {
+    const subEl = document.getElementById('dad-shop-sub');
+    const actionsEl = document.getElementById('dad-shop-actions');
+    const checklistEl = document.getElementById('dad-shop-checklist');
+    const copyKeepBtn = document.getElementById('copy-keep-btn');
+
+    if (!checklistEl) return;
+    checklistEl.textContent = '';
+
+    if (buyItems.length === 0) {
+      if (subEl) {
+        subEl.textContent = 'You did not mark any items to buy yourself, so you have zero store errands to run!';
+      }
+      if (actionsEl) actionsEl.classList.add('hidden');
+      return;
+    }
+
+    if (actionsEl) actionsEl.classList.remove('hidden');
+    if (subEl) {
+      subEl.textContent =
+        buyItems.length +
+        ' item' +
+        (buyItems.length === 1 ? '' : 's') +
+        ' organized by grocery department and theme. Tap items below to check them off right here in the store, or tap the button to paste straight into Google Keep.';
+    }
+
+    const keepText = buildGoogleKeepText(buyItems);
+    if (copyKeepBtn) {
+      copyKeepBtn.textContent = 'Copy List for Google Keep Checkboxes';
+      copyKeepBtn.onclick = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(keepText).then(function () {
+            copyKeepBtn.textContent = 'Copied! Open Google Keep -> + New list -> Paste';
+          });
+        } else {
+          copyKeepBtn.textContent = 'Select and copy from the list below';
+        }
+      };
+    }
+
+    const deptGroups = buildDepartmentGroups(buyItems);
+    deptGroups.forEach(function (g) {
+      const deptCard = document.createElement('div');
+      deptCard.className = 'dept-block';
+
+      const h4 = document.createElement('h4');
+      h4.className = 'dept-heading';
+      h4.textContent = g.dept.title + ' (' + g.allItems.length + ')';
+      deptCard.appendChild(h4);
+
+      g.themes.forEach(function (tb) {
+        const themeLabel = document.createElement('div');
+        themeLabel.className = 'theme-subhead';
+        themeLabel.textContent = tb.theme;
+        deptCard.appendChild(themeLabel);
+
+        const stack = document.createElement('div');
+        stack.className = 'shop-check-stack';
+
+        tb.items.forEach(function (item) {
+          const isChecked = Boolean(state.checkedShop[item.id]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shop-check-btn' + (isChecked ? ' is-checked' : '');
+          btn.setAttribute('role', 'checkbox');
+          btn.setAttribute('aria-checked', isChecked ? 'true' : 'false');
+
+          const box = document.createElement('span');
+          box.className = 'shop-box';
+          box.setAttribute('aria-hidden', 'true');
+          box.textContent = isChecked ? '✓' : '';
+
+          const copy = document.createElement('span');
+          copy.className = 'shop-item-copy';
+
+          const mainLine = document.createElement('span');
+          mainLine.className = 'shop-item-main';
+          mainLine.textContent = item.qtyText + ' · ' + item.name;
+
+          const subLine = document.createElement('span');
+          subLine.className = 'shop-item-sub';
+          const extraNote = state.notes[item.id] ? ' · Note: ' + state.notes[item.id] : '';
+          subLine.textContent = item.brandNote + extraNote;
+
+          copy.appendChild(mainLine);
+          copy.appendChild(subLine);
+          btn.appendChild(box);
+          btn.appendChild(copy);
+
+          btn.addEventListener('click', function () {
+            const next = !state.checkedShop[item.id];
+            if (next) state.checkedShop[item.id] = true;
+            else delete state.checkedShop[item.id];
+            saveState();
+            btn.classList.toggle('is-checked', next);
+            btn.setAttribute('aria-checked', next ? 'true' : 'false');
+            box.textContent = next ? '✓' : '';
+          });
+
+          stack.appendChild(btn);
+        });
+
+        deptCard.appendChild(stack);
+      });
+
+      checklistEl.appendChild(deptCard);
+    });
+  }
+
   function buildSubmissionLists() {
     const shareList = [];
     const buyList = [];
+    const buyItems = [];
     const keepList = [];
     const todoList = [];
 
@@ -438,27 +592,35 @@
       const line = formatItemLine(item);
       const p = state.picks[item.id];
       if (p === 'share') shareList.push(line);
-      else if (p === 'buy') buyList.push(line);
-      else if (p === 'keep') keepList.push(line);
+      else if (p === 'buy') {
+        buyList.push(line);
+        buyItems.push(item);
+      } else if (p === 'keep') keepList.push(line);
       else todoList.push(line);
     });
 
-    return { shareList: shareList, buyList: buyList, keepList: keepList, todoList: todoList };
+    return {
+      shareList: shareList,
+      buyList: buyList,
+      buyItems: buyItems,
+      keepList: keepList,
+      todoList: todoList,
+    };
   }
 
   function buildPlainSummary(lists) {
     const parts = [
       'Dad Superstore Grocery Review (Fairmont Christmas 2026)',
-      'Have Enough to Share: ' + lists.shareList.length + ' | Dad Will Buy: ' + lists.buyList.length + ' | Keep in Superstore: ' + lists.keepList.length,
+      'Own to Share: ' + lists.shareList.length + ' | Dad Will Buy: ' + lists.buyList.length + ' | Keep in Superstore: ' + lists.keepList.length,
     ];
     if (lists.shareList.length > 0) {
-      parts.push('\nWE HAVE ENOUGH TO SHARE (Remove from Superstore):\n- ' + lists.shareList.join('\n- '));
+      parts.push('\nI OWN ENOUGH TO SHARE (Remove from Superstore):\n' + lists.shareList.join('\n'));
     }
-    if (lists.buyList.length > 0) {
-      parts.push('\nEASY FOR DAD TO BUY (Remove from Superstore):\n- ' + lists.buyList.join('\n- '));
+    if (lists.buyItems.length > 0) {
+      parts.push('\nDAD SHOPPING LIST BY DEPARTMENT (Remove from Superstore):\n' + buildGoogleKeepText(lists.buyItems));
     }
     if (lists.keepList.length > 0) {
-      parts.push('\nKEEP IN SUPERSTORE CART:\n- ' + lists.keepList.join('\n- '));
+      parts.push('\nKEEP IN SUPERSTORE CART:\n' + lists.keepList.join('\n'));
     }
     if (state.overallNote.trim()) {
       parts.push('\nDAD NOTES:\n' + sanitizeText(state.overallNote, 600));
@@ -480,11 +642,14 @@
       doneMsg.textContent = statusMsg;
     }
 
+    renderDadShoppingList(lists.buyItems);
+
     if (smsBtn) {
       smsBtn.href = 'sms:?&body=' + encodeURIComponent(summaryText);
     }
 
     if (copyBtn) {
+      copyBtn.textContent = 'Copy Full Summary Text';
       copyBtn.onclick = function () {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(summaryText).then(function () {
@@ -499,8 +664,7 @@
     if (breakdown) {
       breakdown.textContent = '';
       const groups = [
-        { title: 'We Have Enough to Share (' + lists.shareList.length + ')', items: lists.shareList },
-        { title: 'Easy for Me to Buy (' + lists.buyList.length + ')', items: lists.buyList },
+        { title: 'I Own Enough to Share (' + lists.shareList.length + ')', items: lists.shareList },
         { title: 'Keep in Superstore Cart (' + lists.keepList.length + ')', items: lists.keepList },
       ];
       groups.forEach(function (g) {
@@ -577,23 +741,23 @@
     const overallClean = sanitizeText(state.overallNote, 800);
 
     const payload = {
-      schemaVersion: 'dad-grocery-v1',
+      schemaVersion: 'dad-grocery-v2',
       submittedAtIso: submittedAtIso,
       submissionId: submissionId,
       households: ['DAD GROCERY REVIEW'],
       selectedPeople: ['Dave Selkirk'],
       peopleCount: cfg.items.length,
       wakeVibe:
-        'Share: ' +
+        'Own to Share: ' +
         lists.shareList.length +
-        ' | Dad Buys: ' +
+        ' | Dad Will Buy: ' +
         lists.buyList.length +
-        ' | Keep in Cart: ' +
+        ' | Keep in Superstore: ' +
         lists.keepList.length,
-      stationRanking: ['Have Enough to Share', 'Easy for Dad to Buy', 'Keep in Superstore Cart'],
+      stationRanking: ['I own enough to share', 'I will buy these', 'Pain in the ass to buy. Keep in Superstore.'],
       rankCustomized: true,
       wouldEatDrinks: lists.shareList,
-      wouldEatFood: lists.buyList,
+      wouldEatFood: buildGoogleKeepText(lists.buyItems).split('\n').filter(Boolean),
       hardPassItems: lists.keepList,
       milk: lists.todoList,
       dietary: ['Superstore Cart Review'],
@@ -615,13 +779,13 @@
       showConfirmation(
         lists,
         true,
-        'Your picks went straight into Markus\'s Fairmont Grocery Sheet! You can close this page now, or tap the Text button below if you also want to send him a quick text copy.'
+        'Your picks went straight into Markus\'s Fairmont Grocery Sheet! Your personal store shopping list is ready right below.'
       );
     } catch {
       showConfirmation(
         lists,
         false,
-        'Your phone hit a brief signal hiccup reaching the Sheet, so tap the green Text button below to send your picks straight to Markus by text message (everything is saved right here).'
+        'Your phone hit a brief signal hiccup reaching the Sheet, so tap the Text Full Summary button below to send your picks to Markus. Your personal shopping list is ready right below.'
       );
     } finally {
       if (submitBtn) {
@@ -685,7 +849,7 @@
         const formView = document.getElementById('form-view');
         if (doneScreen) doneScreen.classList.add('hidden');
         if (formView) formView.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       });
     }
 
