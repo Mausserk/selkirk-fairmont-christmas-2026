@@ -10,8 +10,8 @@
 </head>
 <body>
   <main class="app-shell">
-    <!-- Top Greeting & Accessibility Controls -->
-    <header class="hero-card">
+    <!-- Top Greeting & Accessibility Controls (Hidden automatically once submitted) -->
+    <header id="intro-header" class="hero-card">
       <div class="hero-brand">
         <div class="emblem-wrap" aria-hidden="true">
           <svg width="38" height="38" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -57,31 +57,45 @@
       </div>
     </header>
 
-    <!-- Confirmation Screen + Dad's Auto-Generated Department Shopping List -->
+    <!-- Confirmation Screen + Copy of Responses + Print My List -->
     <section id="done-screen" class="done-card hidden" aria-live="polite">
-      <span class="done-badge">Saved &amp; Sent to Markus</span>
-      <h2 class="done-title">Thank you, Dad! You are all set.</h2>
-      <p id="done-status-msg" class="hero-lead"></p>
+      <div class="done-hero-top">
+        <img class="dad-avatar" src="../assets/pj-dave-happy.jpg" alt="Dave Selkirk smiling" />
+        <div>
+          <span class="done-badge">Responses Saved &amp; Sent</span>
+          <p class="hero-eyebrow">Fairmont Christmas 2026</p>
+        </div>
+      </div>
+      <h1 class="done-title">Thanks for going through things, Dad!</h1>
+      <p id="done-status-msg" class="hero-lead">Below is a copy of your responses.</p>
 
-      <!-- Dad's Personal Store-Organized Shopping List + Google Keep Export -->
+      <!-- Section 1: What Dad Said He Needs to Buy + Print & Keep Tools -->
       <div id="dad-shop-section" class="shop-list-panel">
-        <h3 class="shop-panel-title">Your Personal Shopping List (By Store Department)</h3>
+        <div class="print-only-header">
+          <div class="print-eyebrow">Selkirk Family Christmas 2026 · Fairmont Hot Springs</div>
+          <h2 class="print-title">Dad's Grocery Shopping List</h2>
+          <div id="print-meta-line" class="print-meta"></div>
+        </div>
+
+        <h2 class="shop-panel-title">What You Said You Will Buy</h2>
         <p id="dad-shop-sub" class="hero-lead"></p>
         <p id="shop-progress-status" class="shop-progress-pill hidden" aria-live="polite"></p>
 
         <div id="dad-shop-actions" class="done-actions">
-          <button type="button" id="copy-keep-btn" class="primary-btn">Copy List for Google Keep Checkboxes</button>
+          <button type="button" id="print-list-btn" class="primary-btn">Print My List</button>
+          <button type="button" id="copy-keep-btn" class="secondary-btn">Copy List for Google Keep Checkboxes</button>
           <p id="keep-paste-hint" class="keep-hint">In Google Keep: tap <strong>+ New list</strong>, tap the first item box, and tap <strong>Paste</strong>. Every line becomes its own tappable checkbox grouped by store aisle!</p>
         </div>
 
         <div id="dad-shop-checklist"></div>
       </div>
 
+      <!-- Sections 2 & 3: Already Owned + Recommended for Superstore -->
+      <div id="done-breakdown"></div>
+
       <div class="done-actions">
         <button type="button" id="edit-again-btn" class="secondary-btn">Go Back &amp; Change Any Answer</button>
       </div>
-
-      <div id="done-breakdown"></div>
     </section>
 
     <!-- Main Form View -->

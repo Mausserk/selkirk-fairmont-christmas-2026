@@ -669,6 +669,24 @@
         ' organized by grocery department and theme. Tap items below to check them off in the store (every tap saves instantly on your phone), or copy into Google Keep.';
     }
 
+    const printMeta = document.getElementById('print-meta-line');
+    if (printMeta) {
+      const todayStr = new Date().toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+      printMeta.textContent =
+        buyItems.length +
+        ' item' +
+        (buyItems.length === 1 ? '' : 's') +
+        ' to buy · Organized by store department · Printed ' +
+        todayStr;
+    }
+
+    const printBtn = document.getElementById('print-list-btn');
+    if (printBtn) {
+      printBtn.onclick = function () {
+        window.print();
+      };
+    }
+
     const keepText = buildGoogleKeepText(buyItems);
     if (copyKeepBtn) {
       copyKeepBtn.textContent = 'Copy List for Google Keep Checkboxes';
@@ -801,6 +819,7 @@
   }
 
   function showConfirmation(lists, delivered, statusMsg) {
+    const introHeader = document.getElementById('intro-header');
     const formView = document.getElementById('form-view');
     const doneScreen = document.getElementById('done-screen');
     const doneMsg = document.getElementById('done-status-msg');
@@ -815,12 +834,20 @@
     if (breakdown) {
       breakdown.textContent = '';
       const groups = [
-        { title: 'I Already Own This (' + lists.shareList.length + ')', items: lists.shareList },
-        { title: 'Keep in Superstore Cart (' + lists.keepList.length + ')', items: lists.keepList },
+        {
+          title: 'What You Already Own to Share (' + lists.shareList.length + ')',
+          cls: 'group-own',
+          items: lists.shareList,
+        },
+        {
+          title: 'What You Recommend Markus Buys at Superstore (' + lists.keepList.length + ')',
+          cls: 'group-keep',
+          items: lists.keepList,
+        },
       ];
       groups.forEach(function (g) {
         const box = document.createElement('div');
-        box.className = 'summary-group';
+        box.className = 'summary-group ' + g.cls;
         const h3 = document.createElement('h3');
         h3.textContent = g.title;
         box.appendChild(h3);
@@ -842,6 +869,7 @@
       });
     }
 
+    if (introHeader) introHeader.classList.add('hidden');
     if (formView) formView.classList.add('hidden');
     if (doneScreen) {
       doneScreen.classList.remove('hidden');
@@ -905,7 +933,7 @@
         lists.buyList.length +
         ' | Keep in Superstore: ' +
         lists.keepList.length,
-      stationRanking: ['I own enough to share', 'I will buy these', 'Pain in the ass to buy. Keep in Superstore.'],
+      stationRanking: ['I already own this', 'I can buy this', 'This seems like a pain in the ass. Keep it in the Superstore cart.'],
       rankCustomized: true,
       wouldEatDrinks: lists.shareList,
       wouldEatFood: buildGoogleKeepText(lists.buyItems).split('\n').filter(Boolean),
@@ -930,13 +958,13 @@
       showConfirmation(
         lists,
         true,
-        'Your picks went straight into Markus\'s Fairmont Grocery Sheet! Your personal store shopping list is ready right below.'
+        'Below is a copy of your responses. You can check items off your shopping list right here, print your list, or copy it into Google Keep.'
       );
     } catch {
       showConfirmation(
         lists,
         false,
-        'Your phone hit a brief signal hiccup reaching the Sheet. Everything is saved on your phone, so check your signal and tap Go Back & Change Any Answer to resend. Your personal shopping list is ready right below.'
+        'Below is a copy of your responses (saved safely on your phone). If your signal dropped, tap Go Back & Change Any Answer at the bottom to resend to Markus.'
       );
     } finally {
       if (submitBtn) {
@@ -996,10 +1024,12 @@
     const editAgainBtn = document.getElementById('edit-again-btn');
     if (editAgainBtn) {
       editAgainBtn.addEventListener('click', function () {
+        const introHeader = document.getElementById('intro-header');
         const doneScreen = document.getElementById('done-screen');
         const formView = document.getElementById('form-view');
         const returnBanner = document.getElementById('return-shop-banner');
         if (doneScreen) doneScreen.classList.add('hidden');
+        if (introHeader) introHeader.classList.remove('hidden');
         if (formView) formView.classList.remove('hidden');
         if (returnBanner && state.lastSubmittedAt) {
           returnBanner.classList.remove('hidden');
@@ -1015,7 +1045,7 @@
         showConfirmation(
           lists,
           true,
-          'Welcome back, Dad! Your submitted picks and store check offs are saved right here on your phone.'
+          'Below is a copy of your responses. Every store check off saves automatically on your phone.'
         );
       });
     }
@@ -1023,13 +1053,13 @@
     renderSections();
     updateProgressUI();
 
-    // If Dad already submitted previously, reopen directly onto his saved shopping list!
+    // If Dad already submitted previously, reopen directly onto his clean responses & shopping list!
     if (state.lastSubmittedAt) {
       const lists = buildSubmissionLists();
       showConfirmation(
         lists,
         true,
-        'Welcome back, Dad! Your picks were sent to Markus and every store check off is saved right here on your phone.'
+        'Below is a copy of your responses. You can check items off your shopping list right here, print your list, or copy it into Google Keep.'
       );
     }
   }
