@@ -18,9 +18,9 @@
   --buy-border: #194E7A;
   --buy-solid: #164770;
 
-  --keep-bg: #FCF3E4;
-  --keep-border: #8C4E0F;
-  --keep-solid: #7D440A;
+  --keep-bg: #FDF1F0;
+  --keep-border: #A82C22;
+  --keep-solid: #96261E;
 
   --qty-single-bg: #EFECE5;
   --qty-single-ink: #1C2721;
@@ -390,7 +390,7 @@ input {
 
 .item-card.choice-keep {
   border-color: var(--keep-border);
-  background: #FFFBF4;
+  background: #FEF6F5;
 }
 
 .item-top {

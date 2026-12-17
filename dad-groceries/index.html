@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dad's Superstore Grocery Check · Selkirk Fairmont Christmas 2026</title>
-  <meta name="description" content="Quick phone checklist for Dave to mark which Fairmont Christmas groceries you already have to share, want to buy locally, or want to keep in Markus's Cranbrook Superstore cart." />
+  <meta name="description" content="Quick phone checklist for Dave to mark which Fairmont Christmas groceries you already own to share, can buy locally, or want to keep in Markus's Cranbrook Superstore cart." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23143D29'/%3E%3Cpath d='M14 25l7 7 13-14' stroke='%23F4D27A' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -34,20 +35,20 @@
       <div class="legend-list" aria-label="Explanation of the three choices">
         <div class="legend-row">
           <span class="legend-dot share" aria-hidden="true"></span>
-          <span><strong>I own enough to share:</strong> Take it off Markus's Superstore cart.</span>
+          <span><strong>I already own this:</strong> You already own this and have so much extra that Markus can easily use it all.</span>
         </div>
         <div class="legend-row">
           <span class="legend-dot buy" aria-hidden="true"></span>
-          <span><strong>I will buy these:</strong> Builds a ready to check off shopping list for you by store department.</span>
+          <span><strong>I can buy this:</strong> You think buying this item in Fairmont or Invermere is easy enough to do.</span>
         </div>
         <div class="legend-row">
           <span class="legend-dot keep" aria-hidden="true"></span>
-          <span><strong>Pain in the ass to buy. Keep in Superstore:</strong> Leave it in Markus's Cranbrook pickup cart.</span>
+          <span><strong>This seems like a pain in the ass. Keep it in the Superstore cart:</strong> Leave it in Markus's Cranbrook Superstore order.</span>
         </div>
       </div>
 
       <div class="text-size-bar">
-        <span class="text-size-label" id="text-size-heading">Make text even bigger:</span>
+        <span class="text-size-label" id="text-size-heading">Having trouble seeing? Use these settings to increase the size:</span>
         <div class="text-size-btns" role="group" aria-labelledby="text-size-heading">
           <button type="button" class="size-btn" data-size="normal" aria-pressed="true">Phone Default</button>
           <button type="button" class="size-btn" data-size="large" aria-pressed="false">Larger</button>
@@ -95,7 +96,7 @@
       <!-- Ultra-Slim Sticky Progress Bar (Never swallows screen at 200% OS font) -->
       <section class="progress-dock" aria-label="Checklist progress">
         <div class="progress-top">
-          <span id="progress-text" class="progress-count" aria-live="polite">0 / 39 done</span>
+          <span id="progress-text" class="progress-count" aria-live="polite">0 / 37 done</span>
           <button type="button" id="jump-next-btn" class="jump-btn">Next</button>
         </div>
         <div class="progress-track" aria-hidden="true">
@@ -106,10 +107,10 @@
       <!-- Non-Sticky Filter Panel -->
       <section class="filter-panel" aria-label="Filter items">
         <div class="filter-strip" role="group" aria-label="Filter items by choice">
-          <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (39)</button>
+          <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All (37)</button>
           <button type="button" class="filter-chip" data-filter="todo" aria-pressed="false">Still To Pick</button>
-          <button type="button" class="filter-chip" data-filter="share" aria-pressed="false">Own to Share</button>
-          <button type="button" class="filter-chip" data-filter="buy" aria-pressed="false">I Will Buy</button>
+          <button type="button" class="filter-chip" data-filter="share" aria-pressed="false">Already Own</button>
+          <button type="button" class="filter-chip" data-filter="buy" aria-pressed="false">I Can Buy</button>
           <button type="button" class="filter-chip" data-filter="keep" aria-pressed="false">Superstore</button>
         </div>
       </section>

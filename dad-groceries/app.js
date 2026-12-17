@@ -120,8 +120,8 @@
     const labels = {
       all: 'All (' + c.total + ')',
       todo: 'Still To Pick (' + c.todo + ')',
-      share: 'Own to Share (' + c.share + ')',
-      buy: 'I Will Buy (' + c.buy + ')',
+      share: 'Already Own (' + c.share + ')',
+      buy: 'I Can Buy (' + c.buy + ')',
       keep: 'Superstore (' + c.keep + ')',
     };
     document.querySelectorAll('.filter-chip').forEach(function (chip) {
@@ -134,8 +134,8 @@
     if (tallyBox) {
       tallyBox.textContent = '';
       const rows = [
-        'I own enough to share: ' + c.share + ' items',
-        'I will buy these: ' + c.buy + ' items',
+        'I already own this: ' + c.share + ' items',
+        'I can buy this: ' + c.buy + ' items',
         'Keep in Superstore cart: ' + c.keep + ' items',
         'Not yet picked: ' + c.todo + ' items',
       ];
@@ -685,7 +685,7 @@
     if (breakdown) {
       breakdown.textContent = '';
       const groups = [
-        { title: 'I Own Enough to Share (' + lists.shareList.length + ')', items: lists.shareList },
+        { title: 'I Already Own This (' + lists.shareList.length + ')', items: lists.shareList },
         { title: 'Keep in Superstore Cart (' + lists.keepList.length + ')', items: lists.keepList },
       ];
       groups.forEach(function (g) {
