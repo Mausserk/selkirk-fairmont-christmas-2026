@@ -472,6 +472,25 @@
     return lines.join('\n');
   }
 
+  function updateShopProgressPill(buyItems) {
+    const pill = document.getElementById('shop-progress-status');
+    if (!pill) return;
+    if (!buyItems || buyItems.length === 0) {
+      pill.classList.add('hidden');
+      return;
+    }
+    const checkedCount = buyItems.filter(function (item) {
+      return Boolean(state.checkedShop[item.id]);
+    }).length;
+    pill.classList.remove('hidden');
+    if (checkedCount === buyItems.length) {
+      pill.textContent = 'All ' + buyItems.length + ' items checked off! Saved on your phone.';
+    } else {
+      pill.textContent =
+        checkedCount + ' of ' + buyItems.length + ' items checked off · Auto saved on your phone';
+    }
+  }
+
   function renderDadShoppingList(buyItems) {
     const subEl = document.getElementById('dad-shop-sub');
     const actionsEl = document.getElementById('dad-shop-actions');
@@ -480,6 +499,7 @@
 
     if (!checklistEl) return;
     checklistEl.textContent = '';
+    updateShopProgressPill(buyItems);
 
     if (buyItems.length === 0) {
       if (subEl) {
@@ -495,7 +515,7 @@
         buyItems.length +
         ' item' +
         (buyItems.length === 1 ? '' : 's') +
-        ' organized by grocery department and theme. Tap items below to check them off right here in the store, or tap the button to paste straight into Google Keep.';
+        ' organized by grocery department and theme. Tap items below to check them off in the store (every tap saves instantly on your phone), or copy into Google Keep.';
     }
 
     const keepText = buildGoogleKeepText(buyItems);
@@ -569,6 +589,7 @@
             btn.classList.toggle('is-checked', next);
             btn.setAttribute('aria-checked', next ? 'true' : 'false');
             box.textContent = next ? '✓' : '';
+            updateShopProgressPill(buyItems);
           });
 
           stack.appendChild(btn);
@@ -847,14 +868,40 @@
       editAgainBtn.addEventListener('click', function () {
         const doneScreen = document.getElementById('done-screen');
         const formView = document.getElementById('form-view');
+        const returnBanner = document.getElementById('return-shop-banner');
         if (doneScreen) doneScreen.classList.add('hidden');
         if (formView) formView.classList.remove('hidden');
+        if (returnBanner && state.lastSubmittedAt) {
+          returnBanner.classList.remove('hidden');
+        }
         window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    }
+
+    const returnShopBtn = document.getElementById('return-shop-btn');
+    if (returnShopBtn) {
+      returnShopBtn.addEventListener('click', function () {
+        const lists = buildSubmissionLists();
+        showConfirmation(
+          lists,
+          true,
+          'Welcome back, Dad! Your submitted picks and store check offs are saved right here on your phone.'
+        );
       });
     }
 
     renderSections();
     updateProgressUI();
+
+    // If Dad already submitted previously, reopen directly onto his saved shopping list!
+    if (state.lastSubmittedAt) {
+      const lists = buildSubmissionLists();
+      showConfirmation(
+        lists,
+        true,
+        'Welcome back, Dad! Your picks were sent to Markus and every store check off is saved right here on your phone.'
+      );
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
