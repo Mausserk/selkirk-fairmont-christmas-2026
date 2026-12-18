@@ -646,7 +646,6 @@
     const subEl = document.getElementById('dad-shop-sub');
     const actionsEl = document.getElementById('dad-shop-actions');
     const checklistEl = document.getElementById('dad-shop-checklist');
-    const copyKeepBtn = document.getElementById('copy-keep-btn');
 
     if (!checklistEl) return;
     checklistEl.textContent = '';
@@ -666,7 +665,7 @@
         buyItems.length +
         ' item' +
         (buyItems.length === 1 ? '' : 's') +
-        ' organized by grocery department and theme. Tap items below to check them off in the store (every tap saves instantly on your phone), or copy into Google Keep.';
+        ' organized by grocery department and theme. Tap items below to check them off in the store (every tap saves instantly on your phone), or print a paper copy.';
     }
 
     const printMeta = document.getElementById('print-meta-line');
@@ -684,20 +683,6 @@
     if (printBtn) {
       printBtn.onclick = function () {
         window.print();
-      };
-    }
-
-    const keepText = buildGoogleKeepText(buyItems);
-    if (copyKeepBtn) {
-      copyKeepBtn.textContent = 'Copy List for Google Keep Checkboxes';
-      copyKeepBtn.onclick = function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(keepText).then(function () {
-            copyKeepBtn.textContent = 'Copied! Open Google Keep -> + New list -> Paste';
-          });
-        } else {
-          copyKeepBtn.textContent = 'Select and copy from the list below';
-        }
       };
     }
 
@@ -958,7 +943,7 @@
       showConfirmation(
         lists,
         true,
-        'Below is a copy of your responses. You can check items off your shopping list right here, print your list, or copy it into Google Keep.'
+        'Below is a copy of your responses. You can check items off your shopping list right here on your phone or tap Print My List for a paper copy.'
       );
     } catch {
       showConfirmation(
@@ -1059,7 +1044,7 @@
       showConfirmation(
         lists,
         true,
-        'Below is a copy of your responses. You can check items off your shopping list right here, print your list, or copy it into Google Keep.'
+        'Below is a copy of your responses. You can check items off your shopping list right here on your phone or tap Print My List for a paper copy.'
       );
     }
   }
