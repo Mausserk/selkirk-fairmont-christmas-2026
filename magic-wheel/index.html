@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>The Christmas Magic Wheel</title>
+  <meta name="description" content="Spin the North Pole Workshop magic wheel for festive holiday draws, magical reveals, and shrinking elimination rounds." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The Christmas Magic Wheel" />
+  <meta property="og:description" content="A Cozy North Pole Workshop festive spinning wheel with magical reveals and custom family rosters." />
+  <meta property="og:url" content="https://mausserk.github.io/selkirk-fairmont-christmas-2026/magic-wheel/" />
+  <meta name="theme-color" content="#12201B" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%235B2B14' stroke='%23E9C46A' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%239E1F2E' stroke='%23FFF0C2' stroke-width='1.5'/%3E%3Cpolygon points='32,12 36,24 49,24 38,32 42,45 32,37 22,45 26,32 15,24 28,24' fill='%23F6D887'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient snow, lantern glow & stardust canvas -->
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <div class="workshop-shell">
+    <!-- Top Hearth Header -->
+    <header class="workshop-header">
+      <div class="brand-lockup">
+        <!-- Bespoke Inline SVG North Pole Workshop Lantern & Compass Star Emblem -->
+        <svg class="brand-emblem" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+          <defs>
+            <radialGradient id="emblemGlow" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#FFF5D6" />
+              <stop offset="55%" stop-color="#E9B949" />
+              <stop offset="100%" stop-color="#8A5214" />
+            </radialGradient>
+            <linearGradient id="brassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF0C2" />
+              <stop offset="48%" stop-color="#D9A441" />
+              <stop offset="100%" stop-color="#7B4E15" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="#3D1C0E" stroke="url(#brassRim)" stroke-width="3.2" />
+          <circle cx="32" cy="32" r="23.5" fill="#18382B" stroke="#E9C46A" stroke-width="1.2" stroke-dasharray="2.5 3.5" />
+          <path d="M32 10 L35.8 25.5 L50 22 L38.5 32 L50 42 L35.8 38.5 L32 54 L28.2 38.5 L14 42 L25.5 32 L14 22 L28.2 25.5 Z" fill="url(#emblemGlow)" />
+          <circle cx="32" cy="32" r="6.5" fill="#9E1F2E" stroke="#FFF0C2" stroke-width="1.8" />
+          <circle cx="32" cy="32" r="2.2" fill="#FFF5D6" />
+        </svg>
+        <div class="brand-copy">
+          <p class="brand-kicker">North Pole Workshop</p>
+          <h1 id="wheel-title" class="brand-title">The Christmas Magic Wheel</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="sound-toggle"
+          class="icon-pill"
+          type="button"
+          aria-label="Toggle workshop sound effects"
+          aria-pressed="false"
+          title="Sound On"
+        >
+          <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span class="pill-label">Sound</span>
+        </button>
+
+        <button
+          id="roster-open-btn"
+          class="icon-pill"
+          type="button"
+          aria-label="Open Workshop Roster and Settings"
+          aria-haspopup="dialog"
+          aria-controls="roster-drawer"
+          title="Workshop Roster &amp; Settings"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="pill-label">Roster</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Living Room Stage -->
+    <main class="workshop-stage">
+      <!-- Left/Center: The Carved Workshop Wheel -->
+      <section class="wheel-arena" aria-label="Festive Spinning Wheel">
+        <div class="wheel-halo" aria-hidden="true"></div>
+
+        <div class="wheel-mount" id="wheel-mount">
+          <!-- Carved Brass & Holly Top Pointer Assembly -->
+          <div class="pointer-assembly" id="pointer-assembly" aria-hidden="true">
+            <svg viewBox="0 0 96 86" width="84" height="76">
+              <defs>
+                <linearGradient id="pointerGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF5D2" />
+                  <stop offset="45%" stop-color="#E6B247" />
+                  <stop offset="100%" stop-color="#8A5615" />
+                </linearGradient>
+                <linearGradient id="hollyLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#2E8B57" />
+                  <stop offset="100%" stop-color="#13422B" />
+                </linearGradient>
+                <filter id="pointerShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#090D0B" flood-opacity="0.65" />
+                </filter>
+              </defs>
+              <!-- Decorative holly leaves at mount -->
+              <path d="M48 22 C33 10, 14 10, 10 22 C19 24, 22 33, 30 33 C36 33, 41 28, 48 26 Z" fill="url(#hollyLeaf)" stroke="#E9C46A" stroke-width="1" />
+              <path d="M48 22 C63 10, 82 10, 86 22 C77 24, 74 33, 66 33 C60 33, 55 28, 48 26 Z" fill="url(#hollyLeaf)" stroke="#E9C46A" stroke-width="1" />
+              <!-- Flapper tongue -->
+              <g id="pointer-flapper" filter="url(#pointerShadow)">
+                <path d="M48 24 L61 31 L53 74 C51.5 81 44.5 81 43 74 L35 31 Z" fill="url(#pointerGold)" stroke="#5A340B" stroke-width="2" />
+                <path d="M48 31 L53 35 L49.5 67 L46.5 67 L43 35 Z" fill="#FFF7DC" opacity="0.55" />
+                <circle cx="48" cy="24" r="9.5" fill="#9E1F2E" stroke="#FFF0C2" stroke-width="2.2" />
+                <circle cx="45.5" cy="21.5" r="2.8" fill="#FFD9DE" opacity="0.65" />
+              </g>
+              <!-- Holly berries -->
+              <circle cx="38" cy="22" r="3.6" fill="#C42336" stroke="#4D0A12" stroke-width="0.9" />
+              <circle cx="58" cy="22" r="3.6" fill="#C42336" stroke="#4D0A12" stroke-width="0.9" />
+            </svg>
+          </div>
+
+          <canvas id="wheel-canvas" class="wheel-canvas" width="900" height="900" aria-label="Spinning wheel showing remaining names"></canvas>
+
+          <!-- Glowing Brass Center Hub SPIN Button -->
+          <button id="spin-btn" class="spin-hub" type="button" aria-label="Spin the Christmas Magic Wheel">
+            <span class="spin-hub-ring" aria-hidden="true"></span>
+            <span class="spin-hub-face">
+              <span id="spin-hub-kicker" class="spin-hub-kicker">TAP TO</span>
+              <span id="spin-hub-label" class="spin-hub-label">SPIN</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="wheel-caption">
+          <div class="remaining-pill" id="remaining-pill">
+            <span class="remaining-dot" aria-hidden="true"></span>
+            <span id="remaining-text">5 names left on the wheel</span>
+          </div>
+          <p class="gesture-hint" id="gesture-hint">Press the brass hub, flick the wheel, or tap Spacebar</p>
+        </div>
+      </section>
+
+      <!-- Right / Bottom: Chosen Order Ribbon -->
+      <aside class="chosen-panel" aria-label="Chosen Order Lineup">
+        <div class="chosen-panel-head">
+          <div>
+            <p class="panel-eyebrow">Tonight's Draw</p>
+            <h2 class="panel-title">Chosen Order</h2>
+          </div>
+          <button id="quick-undo-btn" class="text-pill" type="button" hidden>
+            Undo
+          </button>
+        </div>
+
+        <ol id="chosen-list" class="chosen-list"></ol>
+
+        <div class="panel-footer">
+          <div class="up-next-summary" id="up-next-summary">
+            <span class="up-next-label">Still on the wheel:</span>
+            <span id="remaining-names-preview" class="up-next-names">Markus, Tricia, Neil, Roxy, Brenda</span>
+          </div>
+          <button id="quick-reset-btn" class="subtle-reset-btn" type="button" hidden>
+            Reset Round
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Magical Reveal Ceremony Overlay -->
+  <div id="reveal-overlay" class="ceremony-overlay" role="dialog" aria-modal="true" aria-labelledby="reveal-name" hidden>
+    <div class="ceremony-backdrop"></div>
+    <div class="reveal-card">
+      <div class="reveal-rays" aria-hidden="true"></div>
+      <div class="reveal-badge" id="reveal-badge">Pick #1</div>
+
+      <div class="reveal-medallion-wrap">
+        <div class="reveal-medallion-halo" aria-hidden="true"></div>
+        <div id="reveal-avatar" class="reveal-avatar"></div>
+      </div>
+
+      <p class="reveal-kicker" id="reveal-kicker">The Workshop Star Chose</p>
+      <h2 class="reveal-name" id="reveal-name">Markus</h2>
+      <p class="reveal-quip" id="reveal-quip">Warm up the cocoa and step right up!</p>
+
+      <div class="reveal-actions">
+        <button id="reveal-continue-btn" class="primary-gold-btn" type="button">
+          Keep Moving &amp; Remove Markus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grand Finale Summary Overlay -->
+  <div id="finale-overlay" class="ceremony-overlay" role="dialog" aria-modal="true" aria-labelledby="finale-title" hidden>
+    <div class="ceremony-backdrop"></div>
+    <div class="finale-card">
+      <div class="finale-star-crest" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="44" height="44">
+          <polygon points="24,3 29.5,16.5 44,17.8 33,27.2 36.4,41.5 24,33.8 11.6,41.5 15,27.2 4,17.8 18.5,16.5" fill="#F7D57E" stroke="#FFF6D8" stroke-width="1.5" />
+        </svg>
+      </div>
+      <p class="reveal-kicker">Every Star Has Been Drawn</p>
+      <h2 class="finale-title" id="finale-title">The Complete Lineup</h2>
+      <ol id="finale-list" class="finale-list"></ol>
+      <div class="finale-actions">
+        <button id="finale-spin-again-btn" class="primary-gold-btn" type="button">
+          Spin Again (Same Crew)
+        </button>
+        <button id="finale-roster-btn" class="secondary-velvet-btn" type="button">
+          Edit Names for Next Round
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Workshop Roster & Settings Drawer -->
+  <div id="roster-drawer" class="drawer-shell" role="dialog" aria-modal="true" aria-labelledby="drawer-heading" hidden>
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <p class="panel-eyebrow">Workshop Controls</p>
+          <h2 id="drawer-heading" class="panel-title">Roster &amp; Settings</h2>
+        </div>
+        <button id="roster-close-btn" class="drawer-close" type="button" aria-label="Close roster drawer">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Editable Title -->
+        <div class="drawer-section">
+          <label for="title-input" class="field-label">Wheel Title</label>
+          <input
+            id="title-input"
+            class="workshop-input"
+            type="text"
+            maxlength="48"
+            placeholder="The Christmas Magic Wheel"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Add Custom Name -->
+        <div class="drawer-section">
+          <label for="add-name-input" class="field-label">Add Any Name</label>
+          <form id="add-name-form" class="add-name-row">
+            <input
+              id="add-name-input"
+              class="workshop-input"
+              type="text"
+              maxlength="24"
+              placeholder="Type a name and press Add"
+              autocomplete="off"
+            />
+            <button class="add-btn" type="submit">Add</button>
+          </form>
+        </div>
+
+        <!-- Quick-Add Selkirk Family Chips -->
+        <div class="drawer-section">
+          <p class="field-label">Quick Add Selkirk Crew (With Portraits)</p>
+          <div id="family-chips" class="family-chips"></div>
+        </div>
+
+        <!-- Active Roster -->
+        <div class="drawer-section">
+          <div class="section-row">
+            <p class="field-label">Current Crew (<span id="roster-count">5</span>)</p>
+          </div>
+          <ul id="roster-list" class="roster-list"></ul>
+        </div>
+
+        <!-- Session Tools -->
+        <div class="drawer-section drawer-tools">
+          <button id="drawer-undo-btn" class="tool-btn" type="button">Undo Last Spin</button>
+          <button id="drawer-reset-btn" class="tool-btn" type="button">Reset Wheel</button>
+          <button id="drawer-default-btn" class="tool-btn" type="button">Restore Default 5</button>
+          <button id="drawer-share-btn" class="tool-btn tool-btn-gold" type="button">Copy Shareable Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Toast Feedback -->
+  <div id="workshop-toast" class="workshop-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./data.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./wheel-canvas.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
